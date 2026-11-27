@@ -1,14 +1,18 @@
-// Catálogo de demostración de US Cellular Import.
-// Los modelos no representan inventario, stock ni precios confirmados.
-window.USCI_PRODUCTS=[
- {id:'ip17p',name:'iPhone 17 Pro Max',cat:'sellados',tag:'Sellados',desc:'Capacidades y colores a consultar',pic:'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-pro-max-finish-select-silver-202509?wid=700&hei=700&fmt=png-alpha'},
- {id:'ip17',name:'iPhone 17',cat:'sellados',tag:'Sellados',desc:'Capacidades y colores a consultar',pic:'https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-202509?wid=700&hei=700&fmt=png-alpha'},
- {id:'ip16',name:'iPhone 16',cat:'sellados',tag:'Sellados',desc:'Capacidades y colores a consultar',pic:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-ultramarine-select-202409?wid=700&hei=700&fmt=png-alpha'},
- {id:'ip15',name:'iPhone 15',cat:'sellados',tag:'Sellados',desc:'Capacidades y colores a consultar',pic:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-finish-select-202309?wid=700&hei=700&fmt=png-alpha'},
- {id:'used16',name:'iPhone 16 Pro Max',cat:'seminuevos',tag:'Seminuevos',desc:'6 meses de garantía · Consultar estado y batería',pic:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-max-finish-select-202409?wid=700&hei=700&fmt=png-alpha'},
- {id:'used15',name:'iPhone 15 Pro',cat:'seminuevos',tag:'Seminuevos',desc:'6 meses de garantía · Consultar estado y batería',pic:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-finish-select-202309?wid=700&hei=700&fmt=png-alpha'},
- {id:'used14',name:'iPhone 14',cat:'seminuevos',tag:'Seminuevos',desc:'6 meses de garantía · Consultar estado y batería',pic:'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-finish-select-202209?wid=700&hei=700&fmt=png-alpha'},
-];
+// Catálogo independiente de US Cellular Import. Los precios se cotizan de forma privada.
+window.USCI_PRODUCTS=[];
 window.USCI_CART_KEY='usci-cart-v1';
-// Umbral mínimo general para una cotización, sujeto a MOQ por modelo.
 window.USCI_MIN_ORDER_QTY=50;
+window.USCI_CATALOG_READY=(async()=>{
+ const url='https://hogpmfyvatvoivbbxdrm.supabase.co/rest/v1/catalog_products';
+ const key='sb_publishable_QIDIu8x0ZU-SI3JetHy1DQ_rcIMTFio';
+ const all=[];let offset=0;
+ for(;;){
+  const query=new URLSearchParams({select:'id,name,category,storage,color,image_url,description,specifications,benefits,sort_order,created_at',is_active:'eq.true',order:'sort_order.asc,created_at.desc,id.asc',limit:'500',offset:String(offset)});
+  const res=await fetch(url+'?'+query,{headers:{apikey:key,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw new Error('Catálogo no disponible');
+  const rows=await res.json();if(!Array.isArray(rows))throw new Error('Respuesta inválida');
+  all.push(...rows);if(rows.length<500)break;offset+=rows.length;
+ }
+ window.USCI_PRODUCTS.splice(0,window.USCI_PRODUCTS.length,...all.map(r=>({id:r.id,name:r.name,cat:r.category==='sellado'?'sellados':'seminuevos',tag:r.category==='sellado'?'Sellados':'Seminuevos',desc:[r.storage,r.color,r.description].filter(Boolean).join(' · '),pic:/^https:\/\//i.test(r.image_url||'')?r.image_url:'',specs:r.specifications||{},benefits:r.benefits||[]})));
+ return true;
+})().catch(error=>{console.error('USCI catalog',error);return false;});
