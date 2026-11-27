@@ -289,7 +289,7 @@ html[data-theme="dark"]{
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="cartDrawer" aria-label="Carrito de cotización"><div class="drawer-head"><strong>Tu consulta</strong><button type="button" class="icon-button" id="closeCart" aria-label="Cerrar carrito"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="drawer-items" id="cartItems"></div><div class="usci-cart-minimum" id="cartMinimum" aria-live="polite"></div><div class="drawer-footer"><p><strong>Precios:</strong> a cotizar con el importador. Este carrito sirve para preparar la consulta.</p><button class="btn btn-primary" id="checkoutButton">Solicitar cotización</button><button class="btn btn-secondary" id="clearCart">Vaciar carrito</button></div></aside>
 <div class="modal" id="quoteModal" aria-label="Solicitud de cotización"><div class="modal-window"><div class="modal-head"><h3>Consulta comercial</h3><button class="icon-button" id="quoteClose" aria-label="Cerrar formulario"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><form class="modal-body quote-form" id="quoteForm"><label class="field">Nombre y apellido<input id="clientName" required placeholder="Tu nombre"></label><label class="field">Empresa / comercio<input id="clientCompany" placeholder="Nombre del negocio"></label><label class="field">País<select id="clientCountry" required><option value="">Seleccionar país</option><option value="AR">Argentina</option><option value="BO">Bolivia</option><option value="BR">Brasil</option><option value="CL">Chile</option><option value="CO">Colombia</option><option value="EC">Ecuador</option><option value="PY">Paraguay</option><option value="PE">Perú</option><option value="UY">Uruguay</option><option value="VE">Venezuela</option><option value="GY">Guyana</option><option value="SR">Surinam</option><option value="OTHER">Otro</option></select></label><label class="field">WhatsApp o correo<input id="clientContact" required placeholder="Número o correo"></label><label class="field wide">Observaciones<textarea id="clientMessage" placeholder="Modelos y cantidades que necesitás"></textarea></label><div class="field wide"><div class="quote-summary" id="quoteSummary"></div></div><div class="field wide"><button class="btn btn-primary" type="submit">Copiar consulta para enviar</button><p class="quote-hint" id="quoteHint">Esta maqueta no envía mensajes: copiaremos el texto para que puedas probar el proceso. El WhatsApp o correo real se conecta cuando el cliente lo confirme.</p></div></form></div></div>
-<script src="./catalogo.js"></script>
+<script src="./catalogo.js?v=2"></script>
 <script>
 const P=window.USCI_PRODUCTS||[];const MOQ=window.USCI_MIN_ORDER_QTY||50;
 let CART=[];try{CART=JSON.parse(localStorage.getItem('usci-cart-v1'))||[]}catch(e){}const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
@@ -300,6 +300,7 @@ function render(){const term=q('#searchInput').value.toLowerCase().trim();const 
 function openCart(){q('#cartDrawer').classList.add('open');q('#overlay').classList.add('open');document.body.style.overflow='hidden'}
 function closeCart(){q('#cartDrawer').classList.remove('open');q('#overlay').classList.remove('open');document.body.style.overflow=''}
 function renderCart(){
+ if(!window.USCI_CATALOG_LOADED)return;
  const clean=CART.filter(it=>P.some(p=>p.id===it.id)&&Number(it.qty)>0);
  if(clean.length!==CART.length){CART=clean;localStorage.setItem('usci-cart-v1',JSON.stringify(CART))}
  const total=CART.reduce((n,x)=>n+Number(x.qty),0);
@@ -355,7 +356,7 @@ function detail(id, pushHistory=true){
   const img=q('#pageDetailImage'),fallback=q('#pageDetailFallback');
   const gallery=Array.isArray(p.gallery)&&p.gallery.length?p.gallery:(p.pic?[p.pic]:[]);
   setupGallery(gallery,p.name);
-  const specs=[['Modelo',p.name],['Categoría',p.tag],['Disponibilidad','A confirmar'],['Precio','A cotizar'],['Pedido mínimo','50 unidades en total entre todos los modelos']];if(p.cat==='seminuevos')specs.push(['Garantía','6 meses']);
+  const specs=[['Modelo',p.name],['Categoría',p.tag],['Disponibilidad','A confirmar'],['Precio','A cotizar'],['Pedido mínimo','50 unidades en total entre todos los modelos'],...Object.entries(p.specs||{}).filter(([k,v])=>typeof v==='string'&&v.trim()&&!['Modelo','Categoría','Disponibilidad','Precio','Pedido mínimo'].includes(k))];if(p.cat==='seminuevos')specs.push(['Garantía','6 meses']);
   q('#pageDetailSpecs').innerHTML=specs.map(([label,value])=>'<div class="detail-spec"><span>'+esc(label)+'</span><strong>'+esc(value)+'</strong></div>').join('');
   q('#pageDetailAdd').onclick=()=>add(p.id);
   q('#storeMain').hidden=true;
@@ -373,7 +374,7 @@ function returnToCatalog(pushHistory=true,restorePosition=true){
 function closeModal(id){q(id).classList.remove('open')}
 function openQuote(){closeCart();q('#quoteSummary').textContent=CART.length?'Productos seleccionados: '+CART.map(x=>(P.find(p=>p.id===x.id)?.name||x.id)+' × '+x.qty).join(' · '):'Consulta general sobre productos y distribución. Pedido mínimo: 50 unidades combinadas.';q('#quoteModal').classList.add('open')}
 async function submitQuote(e){e.preventDefault();if(CART.length&&CART.reduce((n,x)=>n+(Number(x.qty)||0),0)<MOQ){q('#quoteHint').textContent='Se requieren al menos '+MOQ+' unidades para solicitar cotización de productos.';return}const data={nombre:q('#clientName').value,empresa:q('#clientCompany').value,pais:q('#clientCountry').selectedOptions[0]?.textContent||'',contacto:q('#clientContact').value,observaciones:q('#clientMessage').value};const msg=`Hola US Cellular Import.\nConsulta: ${CART.length?CART.map(x=>x.name+' x'+x.qty).join('; '):'Información comercial general'}\nNombre: ${data.nombre}\nEmpresa: ${data.empresa||'-'}\nPaís: ${data.pais}\nContacto: ${data.contacto}\nObservaciones: ${data.observaciones||'-'}`;try{await navigator.clipboard.writeText(msg);q('#quoteHint').textContent='Consulta copiada. Podés pegarla en un mensaje. Falta conectar el canal oficial de la empresa.'}catch(err){q('#quoteHint').textContent='No se pudo copiar automáticamente. Revisá los datos del formulario antes de enviarlos.'}}
-q('#searchInput').addEventListener('input',render);
+q('#searchInput').addEventListener('input',()=>window.USCI_CATALOG_READY.then(ok=>{if(ok)render()}));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const{id,action}=b.dataset;if(action==='add')add(id);if(action==='detail')detail(id);if(action==='qtyplus')qty(id,1);if(action==='qtyminus')qty(id,-1);if(action==='remove'){CART=CART.filter(x=>x.id!==id);localStorage.setItem('usci-cart-v1',JSON.stringify(CART));renderCart()}});
 document.addEventListener('change',e=>{const input=e.target.closest('[data-qty-id]');if(!input)return;const it=CART.find(x=>x.id===input.dataset.qtyId);if(!it)return;const quantity=Number(input.value);if(!Number.isSafeInteger(quantity)||quantity<1){input.value=it.qty;return}it.qty=quantity;localStorage.setItem('usci-cart-v1',JSON.stringify(CART));renderCart()});q('#openCart').onclick=openCart;q('#closeCart').onclick=closeCart;q('#overlay').onclick=closeCart;q('#clearCart').onclick=()=>{CART=[];localStorage.setItem('usci-cart-v1','[]');renderCart()};q('#checkoutButton').onclick=()=>{location.href='./checkout.html'};q('#openContact').onclick=openQuote;q('#quoteClose').onclick=()=>closeModal('#quoteModal');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&q('#quoteModal').classList.contains('open'))closeModal('#quoteModal')});q('#quoteForm').addEventListener('submit',submitQuote);
@@ -382,14 +383,14 @@ q('#searchTop').onclick=()=>{q('#sellados').scrollIntoView({behavior:'smooth'});
 q('#marketSelect').addEventListener('change',e=>{q('#clientCountry').value=e.target.value});
 q('#themeToggle').onclick=()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('usci-theme',next)}catch(e){}};
 try{const saved=localStorage.getItem('usci-theme');if(saved==='dark')document.documentElement.dataset.theme='dark'}catch(e){}
-q('#year').textContent=new Date().getFullYear();render();renderCart();
+q('#year').textContent=new Date().getFullYear();
+window.USCI_CATALOG_READY.then(ok=>{window.USCI_CATALOG_LOADED=ok;if(!ok){const msg='<div class="empty-results">No pudimos cargar el catálogo. Actualizá la página para volver a intentar.</div>';q('#catalogGrid').innerHTML=msg;q('#usedGrid').innerHTML=msg;return;}render();renderCart();if(location.hash.startsWith('#producto-'))detail(decodeURIComponent(location.hash.slice('#producto-'.length)),false);});
 q('#pageDetailBack').onclick=()=>returnToCatalog();
 qa('#navList a, .brand').forEach(a=>a.addEventListener('click',()=>{if(!q('#detailPage').hidden)returnToCatalog(false,false)}));
 window.addEventListener('popstate',()=>{
   if(location.hash.startsWith('#producto-'))detail(decodeURIComponent(location.hash.slice('#producto-'.length)),false);
   else if(!q('#detailPage').hidden)returnToCatalog(false,false);
 });
-if(location.hash.startsWith('#producto-'))detail(decodeURIComponent(location.hash.slice('#producto-'.length)),false);
 
 </script>
 <script src="./premium-motion.js?v=5" defer></script>
