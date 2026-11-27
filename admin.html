@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · US Cellular Import</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══ TOKENS ══════════════════════════════════════════ */
+:root{
+  --bg:#080c14;--bg2:#0d1220;--bg3:#111827;
+  --surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);--surface3:rgba(255,255,255,0.10);
+  --border:rgba(255,255,255,0.09);--border2:rgba(255,255,255,0.14);
+  --txt:#f0f4ff;--txt2:#a8b4cc;--txt3:#5a6a82;
+  --accent:#3b82f6;--accent2:#60a5fa;
+  --accent-glow:rgba(59,130,246,0.28);--accent-dim:rgba(59,130,246,0.11);
+  --green:#22c55e;--green-dim:rgba(34,197,94,0.11);
+  --red:#ef4444;--red-dim:rgba(239,68,68,0.11);
+  --yellow:#f59e0b;--yellow-dim:rgba(245,158,11,0.11);
+  --purple:#a855f7;--purple-dim:rgba(168,85,247,0.11);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* ══ SETUP SCREEN ══════════════════════════════════ */
+#setupScreen{position:fixed;inset:0;z-index:1100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.setup-card{background:var(--bg2);border:1px solid var(--border2);border-radius:28px;padding:48px 44px;width:100%;max-width:520px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 80px var(--accent-glow);animation:fadeUp .5s ease;text-align:center}
+.setup-icon{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#10b981,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 24px;box-shadow:0 8px 32px rgba(16,185,129,.3)}
+.setup-title{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.setup-sub{font-size:.82rem;color:var(--txt3);margin-bottom:32px;line-height:1.6}
+.setup-input{width:100%;padding:13px 16px;border-radius:11px;margin-bottom:12px;background:var(--surface2);border:1px solid var(--border2);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:.88rem;outline:none;transition:.2s}
+.setup-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.setup-btn{width:100%;padding:14px;border-radius:11px;border:none;cursor:pointer;background:linear-gradient(135deg,#10b981,#3b82f6);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:700;transition:.25s;box-shadow:0 8px 28px rgba(59,130,246,.3)}
+.setup-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.setup-error{color:var(--red);font-size:.75rem;margin-top:8px;display:none;animation:fadeIn .2s ease}
+
+/* ══ LOGIN ══════════════════════════════════════════ */
+#loginScreen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#loginScreen.show{display:flex}
+.login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:28px;padding:52px 48px;width:100%;max-width:420px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 80px var(--accent-glow);animation:fadeUp .5s ease;text-align:center}
+.login-logo{width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,var(--accent),#6366f1);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 24px;box-shadow:0 8px 32px var(--accent-glow)}
+.login-title{font-family:'Space Grotesk',sans-serif;font-size:1.55rem;font-weight:800;margin-bottom:6px;letter-spacing:-.5px}
+.login-sub{font-size:.8rem;color:var(--txt3);margin-bottom:36px}
+.login-input{width:100%;padding:14px 18px;border-radius:12px;margin-bottom:14px;background:var(--surface2);border:1px solid var(--border2);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;outline:none;transition:.2s}
+.login-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.login-btn{width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--accent),#6366f1);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.9rem;font-weight:700;transition:.25s;box-shadow:0 8px 28px var(--accent-glow)}
+.login-btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.login-error{color:var(--red);font-size:.78rem;margin-top:8px;display:none}
+
+/* ══ TOPBAR ════════════════════════════════════════ */
+.topbar{position:fixed;top:0;width:100%;z-index:200;background:rgba(8,12,20,.92);backdrop-filter:blur(48px);border-bottom:1px solid var(--border);height:62px}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;height:100%;padding:0 24px;max-width:1600px;margin:0 auto}
+.topbar-logo{display:flex;align-items:center;gap:11px}
+.topbar-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#6366f1);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.topbar-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem}
+.topbar-sub{font-size:.52rem;letter-spacing:3px;text-transform:uppercase;color:var(--txt3)}
+.tb-actions{display:flex;align-items:center;gap:7px}
+.tb-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;font-size:.73rem;font-weight:600;cursor:pointer;transition:.2s;font-family:'Plus Jakarta Sans',sans-serif;border:none;letter-spacing:.2px;white-space:nowrap}
+.tb-ghost{background:var(--surface);border:1px solid var(--border2);color:var(--txt2)}
+.tb-ghost:hover{border-color:var(--accent);color:var(--accent2)}
+.tb-blue{background:var(--accent);color:#fff;box-shadow:0 4px 14px var(--accent-glow)}
+.tb-blue:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.tb-red{background:var(--red-dim);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+.tb-red:hover{background:rgba(239,68,68,.2)}
+.tb-green{background:var(--green-dim);border:1px solid rgba(34,197,94,.2);color:var(--green)}
+.tb-green:hover{background:rgba(34,197,94,.2)}
+
+/* ══ SYNC STATUS ════════════════════════════════════ */
+.sync-dot{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font-size:.7rem;font-weight:600;background:var(--surface);border:1px solid var(--border2);color:var(--txt3)}
+.sync-dot.synced{background:var(--green-dim);border-color:rgba(34,197,94,.2);color:var(--green)}
+.sync-dot.syncing{background:var(--yellow-dim);border-color:rgba(245,158,11,.2);color:var(--yellow)}
+.sync-dot.error{background:var(--red-dim);border-color:rgba(239,68,68,.2);color:var(--red)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s infinite;flex-shrink:0}
+.spin{animation:spin .8s linear infinite;display:inline-block}
+
+/* ══ LAYOUT ════════════════════════════════════════ */
+.app{display:flex;padding-top:62px;min-height:100vh}
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:18px 12px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto}
+.sb-section{margin-bottom:22px}
+.sb-label{font-size:.52rem;letter-spacing:3px;text-transform:uppercase;color:var(--txt3);font-weight:700;padding:0 10px;margin-bottom:6px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border-radius:10px;background:none;border:none;color:var(--txt2);font-family:'Plus Jakarta Sans',sans-serif;font-size:.79rem;font-weight:500;cursor:pointer;transition:.2s;text-align:left}
+.sb-btn:hover{background:var(--surface2);color:var(--txt)}
+.sb-btn.active{background:var(--accent-dim);color:var(--accent2);border:1px solid rgba(59,130,246,.18)}
+.sb-btn svg{width:14px;height:14px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8}
+.sb-count{margin-left:auto;background:var(--surface2);padding:2px 7px;border-radius:99px;font-size:.57rem;font-weight:700;border:1px solid var(--border)}
+.sb-sep{height:1px;background:var(--border);margin:8px 10px 14px}
+
+.main{flex:1;padding:24px 28px;min-width:0}
+
+/* ══ STATS ════════════════════════════════════════ */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 16px;transition:.2s;cursor:default;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent-glow),transparent);opacity:0;transition:.2s}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.stat-card:hover::before{opacity:1}
+.stat-icon{font-size:1.3rem;margin-bottom:10px;display:block}
+.stat-val{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:800;color:var(--txt);letter-spacing:-1px;line-height:1}
+.stat-lbl{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt3);font-weight:600;margin-top:4px}
+
+/* ══ SECTION HEADER ════════════════════════════════ */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sec-hdr h2{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:-.5px}
+.sec-hdr h2 span{color:var(--accent2)}
+
+/* ══ FILTER BAR ════════════════════════════════════ */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{padding:6px 14px;border-radius:99px;font-size:.68rem;font-weight:600;cursor:pointer;transition:.2s;border:1px solid var(--border2);background:var(--surface);color:var(--txt2);font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:.3px}
+.fbtn:hover{border-color:var(--accent);color:var(--accent2)}
+.fbtn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px var(--accent-glow)}
+
+/* ══ PRODUCT LIST (horizontal cards like the store) ══ */
+.prod-grid{display:flex;flex-direction:column;gap:7px}
+
+.prod-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  display:grid;grid-template-columns:4px auto 1fr auto;align-items:center;
+  gap:0;transition:.22s;position:relative;overflow:hidden;cursor:default;
+}
+.prod-card:hover{border-color:var(--border2);background:var(--surface2);box-shadow:0 4px 20px rgba(0,0,0,.25)}
+.prod-card.is-hidden{opacity:.45;filter:grayscale(.6)}
+
+/* color bar */
+.pc-bar{align-self:stretch;width:4px;background:linear-gradient(180deg,var(--accent),rgba(99,102,241,.5));border-radius:4px 0 0 4px;flex-shrink:0}
+.pc-bar.used{background:linear-gradient(180deg,var(--yellow),#f97316)}
+.pc-bar.hidden{background:linear-gradient(180deg,var(--red),rgba(239,68,68,.3))}
+.pc-bar.custom{background:linear-gradient(180deg,var(--green),rgba(34,197,94,.3))}
+
+/* icon */
+.pc-icon{width:40px;height:40px;margin:0 12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--surface2);border-radius:10px;border:1px solid var(--border2);font-size:1.3rem}
+
+/* info */
+.pc-info{padding:12px 0;min-width:0}
+.pc-top{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.pc-name{font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-storage{font-size:.62rem;color:var(--txt3);letter-spacing:.4px}
+.pc-chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:.52rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px}
+.chip-sell{background:var(--accent);color:#fff}
+.chip-used{background:var(--surface2);border:1px solid var(--border2);color:var(--txt2)}
+.chip-custom{background:var(--green-dim);border:1px solid rgba(34,197,94,.2);color:var(--green)}
+.chip-hidden{background:var(--red-dim);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+
+/* price + actions */
+.pc-right{padding:12px 14px 12px 8px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.pc-price{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--accent2);white-space:nowrap}
+.pc-actions{display:flex;gap:5px;align-items:center}
+.pca{padding:6px 11px;border-radius:8px;font-size:.63rem;font-weight:600;cursor:pointer;transition:.2s;font-family:'Plus Jakarta Sans',sans-serif;border:none;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.pca-edit{background:var(--accent-dim);border:1px solid rgba(59,130,246,.18);color:var(--accent2)}
+.pca-edit:hover{background:var(--accent);color:#fff}
+.pca-hide{background:var(--yellow-dim);border:1px solid rgba(245,158,11,.18);color:var(--yellow)}
+.pca-hide:hover{background:rgba(245,158,11,.22)}
+.pca-show{background:var(--green-dim);border:1px solid rgba(34,197,94,.18);color:var(--green)}
+.pca-show:hover{background:rgba(34,197,94,.22)}
+.pca-del{background:var(--red-dim);border:1px solid rgba(239,68,68,.18);color:var(--red);padding:6px 9px}
+.pca-del:hover{background:rgba(239,68,68,.25)}
+
+/* ══ EMPTY ══════════════════════════════════════════ */
+.empty{text-align:center;padding:60px 20px;color:var(--txt3)}
+.empty-icon{font-size:3rem;margin-bottom:12px;display:block;opacity:.4}
+.empty-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--txt2);margin-bottom:6px}
+.empty p{font-size:.78rem}
+
+/* ══ SKELETON ════════════════════════════════════════ */
+.skeleton{background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+
+/* ══ MODAL ══════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(8,12,20,.9);backdrop-filter:blur(24px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:22px;width:100%;max-width:580px;max-height:92vh;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:fadeUp .3s ease}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:10}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:-.3px}
+.modal-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--txt2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;transition:.2s}
+.modal-close:hover{background:var(--red-dim);border-color:rgba(239,68,68,.3);color:var(--red)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:14px 24px 20px;display:flex;gap:9px;justify-content:flex-end;border-top:1px solid var(--border);background:var(--bg2);position:sticky;bottom:0}
+
+/* ══ FORM ════════════════════════════════════════════ */
+.form-section{margin-bottom:20px}
+.form-section-title{font-size:.6rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent2);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.form-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.form-row.full{grid-template-columns:1fr}
+.form-row.thirds{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:.65rem;font-weight:700;color:var(--txt2);letter-spacing:.5px;text-transform:uppercase}
+.form-input,.form-select,.form-textarea{padding:10px 12px;border-radius:9px;background:var(--surface2);border:1px solid var(--border2);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:.83rem;outline:none;transition:.2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.form-select option{background:var(--bg3)}
+.form-textarea{resize:vertical;min-height:72px}
+.form-hint{font-size:.62rem;color:var(--txt3);margin-top:2px}
+
+/* Image upload */
+.img-upload-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.img-prev{width:100%;height:100px;border-radius:10px;border:1px dashed var(--border2);display:flex;align-items:center;justify-content:center;background:var(--surface);overflow:hidden}
+.img-prev img{max-height:96px;max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.img-prev span{font-size:.7rem;color:var(--txt3)}
+.upload-area{display:flex;flex-direction:column;gap:8px}
+
+.list-container{display:flex;flex-direction:column;gap:6px}
+.list-item{display:flex;gap:6px;align-items:center}
+.list-input{flex:1;padding:8px 11px;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:.8rem;outline:none;transition:.2s}
+.list-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-dim)}
+.list-rm{width:28px;height:28px;border-radius:7px;border:1px solid rgba(239,68,68,.2);background:var(--red-dim);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:.2s;flex-shrink:0}
+.list-rm:hover{background:rgba(239,68,68,.25)}
+.add-row-btn{padding:7px 12px;border-radius:8px;background:var(--surface);border:1px dashed var(--border2);color:var(--txt3);font-size:.71rem;cursor:pointer;transition:.2s;width:100%;font-family:'Plus Jakarta Sans',sans-serif;margin-top:3px}
+.add-row-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.spec-pair{display:flex;gap:5px}
+.spec-key,.spec-val{flex:1;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:.77rem;outline:none;transition:.2s}
+.spec-key:focus,.spec-val:focus{border-color:var(--accent)}
+
+.spec-quick-btns{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;align-items:center}
+.spec-quick-label{font-size:.58rem;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.spec-quick{padding:4px 10px;border-radius:99px;background:var(--accent-dim);border:1px solid rgba(59,130,246,.2);color:var(--accent2);font-size:.65rem;font-weight:600;cursor:pointer;transition:.15s;font-family:'Plus Jakarta Sans',sans-serif}
+.spec-quick:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.save-btn{padding:10px 22px;border-radius:9px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--accent),#6366f1);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.83rem;font-weight:700;transition:.25s;box-shadow:0 4px 14px var(--accent-glow);display:flex;align-items:center;gap:7px}
+.save-btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.save-btn:disabled{opacity:.5;cursor:default;transform:none}
+.cancel-btn{padding:10px 18px;border-radius:9px;border:1px solid var(--border2);cursor:pointer;background:var(--surface);color:var(--txt2);font-family:'Plus Jakarta Sans',sans-serif;font-size:.83rem;font-weight:600;transition:.2s}
+.cancel-btn:hover{border-color:var(--accent);color:var(--accent2)}
+
+/* ══ TOAST ════════════════════════════════════════ */
+.toast{position:fixed;bottom:24px;right:24px;z-index:900;background:var(--bg2);border:1px solid var(--border2);border-radius:13px;padding:12px 18px;display:none;align-items:center;gap:9px;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:slideIn .3s ease;pointer-events:none;max-width:320px}
+.toast.show{display:flex}
+.toast.success{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.07)}
+.toast.error{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.07)}
+.toast.warning{border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.07)}
+.toast-msg{font-size:.79rem;font-weight:600;color:var(--txt)}
+
+/* ══ SUPABASE PANEL ═══════════════════════════════════ */
+.supabase-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:24px}
+.supabase-panel h3{font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:7px}
+.supabase-panel p{font-size:.8rem;color:var(--txt2);line-height:1.7;margin-bottom:12px}
+.url-display{display:flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--border2);border-radius:9px;padding:9px 12px;margin-bottom:12px}
+.url-display code{flex:1;font-size:.7rem;color:var(--accent2);word-break:break-all;font-family:monospace}
+.url-copy-btn{padding:5px 12px;border-radius:7px;border:1px solid rgba(59,130,246,.2);background:var(--accent-dim);color:var(--accent2);font-size:.7rem;font-weight:600;cursor:pointer;transition:.2s;flex-shrink:0;font-family:'Plus Jakarta Sans',sans-serif}
+.url-copy-btn:hover{background:var(--accent);color:#fff}
+.step-list{list-style:none;counter-reset:steps;display:flex;flex-direction:column;gap:12px}
+.step-list li{counter-increment:steps;display:flex;gap:12px;align-items:flex-start;font-size:.8rem;color:var(--txt2);line-height:1.65}
+.step-list li::before{content:counter(steps);width:24px;height:24px;background:var(--accent-dim);border:1px solid rgba(59,130,246,.2);color:var(--accent2);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;flex-shrink:0;margin-top:1px}
+.step-list li code{color:var(--accent2);background:var(--accent-dim);padding:1px 6px;border-radius:5px;font-size:.72rem;font-family:monospace}
+.step-list li strong{color:var(--txt);font-weight:700}
+
+/* ══ MOBILE NAV ═════════════════════════════════════ */
+#mobileFilterBar{display:none}
+@media(max-width:900px){
+  .stats-row{grid-template-columns:repeat(3,1fr)}
+  .sidebar{display:none}
+  .main{padding:14px 12px}
+  #mobileFilterBar{
+    display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;
+    margin-bottom:14px;scrollbar-width:none;-ms-overflow-style:none;
+  }
+  #mobileFilterBar::-webkit-scrollbar{display:none}
+}
+@media(max-width:600px){
+  /* topbar */
+  .topbar-inner{padding:0 14px}
+  .topbar-sub{display:none}
+  .tb-btn span{display:none}
+  .tb-btn{padding:7px 9px}
+  #syncStatus .sync-dot span:last-child{display:none}
+
+  /* stats */
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+  .stat-card{padding:14px 12px}
+  .stat-val{font-size:1.6rem}
+
+  /* section header */
+  .sec-hdr h2{font-size:.95rem}
+
+  /* product card */
+  .pc-icon{width:34px;height:34px;font-size:1.1rem;margin:0 8px}
+  .pc-right{flex-direction:column;align-items:flex-end;padding:10px 10px 10px 6px;gap:6px}
+  .pc-price{font-size:.9rem}
+  .pc-actions{display:flex;gap:4px}
+  .pca{padding:5px 8px;font-size:.6rem}
+  .pca-del{padding:5px 7px}
+  .pc-name{font-size:.82rem}
+  .pc-storage{font-size:.6rem}
+  .chip{font-size:.48rem;padding:2px 6px}
+
+  /* modal */
+  .modal{border-radius:16px 16px 0 0;position:fixed;bottom:0;left:0;right:0;max-height:94vh;margin:0;max-width:100%}
+  .modal-overlay{align-items:flex-end;padding:0}
+  .form-row{grid-template-columns:1fr}
+  .img-upload-row{grid-template-columns:1fr}
+  .form-row.thirds{grid-template-columns:1fr 1fr}
+
+  /* toast */
+  .toast{bottom:14px;right:14px;left:14px;max-width:none}
+
+  /* filter row oculto en mobile (usamos el mobile bar) */
+  .filter-row{display:none}
+}
+
+/* Biblioteca de imágenes por modelo y color */
+.drive-picker{border:1px solid var(--border2);border-radius:12px;padding:14px;background:var(--surface);margin:12px 0}
+.drive-picker h4{font-size:.86rem;margin:0 0 8px;color:var(--txt)}
+.drive-picker .drive-hint{font-size:.73rem;color:var(--txt2);line-height:1.5;margin-bottom:10px}
+.drive-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
+.drive-image{display:flex;flex-direction:column;gap:6px;align-items:center;cursor:pointer;background:var(--bg2);color:var(--txt);border:1px solid var(--border2);border-radius:9px;padding:7px 4px;font:inherit}
+.drive-image:hover,.drive-image.chosen{border-color:var(--accent);background:var(--accent-dim)}
+.drive-image img{width:80px;height:80px;object-fit:contain;border-radius:5px}
+.drive-image span{font-size:.7rem;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+.drive-photo-status{color:var(--txt2);font-size:.74rem;margin:9px 0}
+@media(max-width:560px){.drive-images{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* US Cellular Import: marco uniforme para fotos y fotos reales en el inventario */
+.drive-images{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.drive-image{min-width:0;min-height:162px;align-items:stretch;justify-content:space-between;padding:10px 9px;box-sizing:border-box}
+.drive-image img{display:block;width:100%;height:122px;max-width:100%;object-fit:contain;object-position:center;background:var(--surface2);border-radius:9px;padding:10px;box-sizing:border-box}
+.drive-image span{font-size:.72rem;line-height:1.28;min-height:18px;font-weight:650}
+.drive-image.chosen{outline:2px solid var(--accent);outline-offset:1px}
+.pc-icon{width:58px;height:58px;flex:0 0 58px;overflow:hidden}
+.pc-icon img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;padding:5px;box-sizing:border-box}
+@media(max-width:560px){.drive-images{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.drive-image{min-height:135px;padding:6px 4px}.drive-image img{height:100px;padding:5px}.pc-icon{width:48px;height:48px;flex-basis:48px}}
+
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ═════════════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">📱</div>
+    <div class="login-title">Panel Admin</div>
+    <div class="login-sub">US Cellular Import</div>
+    <input type="email" id="adminEmail" class="login-input" placeholder="Correo de administrador" autocomplete="username" required>
+    <input type="password" id="pwInput" class="login-input" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Ingresar →</button>
+    <div id="loginError" class="login-error">No se pudo iniciar sesión</div>
+  </div>
+</div>
+
+<!-- ══ APP ══════════════════════════════════════════════════════ -->
+<div id="appShell" style="display:none">
+
+  <!-- TOPBAR -->
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-logo">
+        <div class="topbar-icon">📱</div>
+        <div>
+          <div class="topbar-name">Panel Admin</div>
+          <div class="topbar-sub">US Cellular Import</div>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <div class="sync-dot" id="syncStatus">
+          <span class="dot"></span><span id="syncLabel">Conectado</span>
+        </div>
+        <button class="tb-btn tb-green" onclick="refreshAll()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          <span>Sincronizar</span>
+        </button>
+        <button class="tb-btn tb-blue" onclick="openModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Nuevo producto</span>
+        </button>
+        <button class="tb-btn tb-red" onclick="doLogout()"><span>Salir</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LAYOUT -->
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Filtrar por tipo</div>
+        <button class="sb-btn active" id="sb-todos" onclick="setFilter('all',this)" data-filter="all">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Todos
+          <span class="sb-count" id="cnt-all">—</span>
+        </button>
+        <button class="sb-btn" onclick="setFilter('Sellado',this)" data-filter="Sellado">
+          <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7 7l5-4 5 4v10l-5 3-5-3V7z"/></svg>
+          Sellados
+          <span class="sb-count" id="cnt-sellado">—</span>
+        </button>
+        <button class="sb-btn" onclick="setFilter('Usado',this)" data-filter="Usado">
+          <svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M20 10A8 8 0 006 7M4 14a8 8 0 0014 3"/></svg>
+          Seminuevos
+          <span class="sb-count" id="cnt-usado">—</span>
+        </button>
+        <div class="sb-sep"></div>
+        <div class="sb-label">Especiales</div>
+        <button class="sb-btn" onclick="setFilter('custom',this)" data-filter="custom">
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Mis agregados
+          <span class="sb-count" id="cnt-custom">—</span>
+        </button>
+        <button class="sb-btn" onclick="setFilter('hidden',this)" data-filter="hidden">
+          <svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24M1 1l22 22"/></svg>
+          Ocultos
+          <span class="sb-count" id="cnt-hidden">—</span>
+        </button>
+      </div>
+      <div class="sb-sep"></div>
+      <div class="sb-section">
+        <div class="sb-label">Acciones</div>
+        <button class="sb-btn" onclick="openModal()">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          Agregar producto
+        </button>
+        
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="mainContent">
+      <div id="view-productos">
+
+        <!-- STATS -->
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card">
+            <span class="stat-icon">📦</span>
+            <div class="stat-val" id="st-total">—</div>
+            <div class="stat-lbl">Total</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">✨</span>
+            <div class="stat-val" id="st-sellados">—</div>
+            <div class="stat-lbl">Sellados</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🔄</span>
+            <div class="stat-val" id="st-usados">—</div>
+            <div class="stat-lbl">Seminuevos</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">⭐</span>
+            <div class="stat-val" id="st-custom">—</div>
+            <div class="stat-lbl">Agregados</div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-icon">🙈</span>
+            <div class="stat-val" id="st-hidden">—</div>
+            <div class="stat-lbl">Ocultos</div>
+          </div>
+        </div>
+
+        <div class="sec-hdr">
+          <h2>Gestión de <span>Productos</span></h2>
+          <button class="tb-btn tb-blue" onclick="openModal()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Nuevo
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <button class="fbtn active" onclick="setFilter('all',this)" data-filter="all">Todos</button>
+          <button class="fbtn" onclick="setFilter('Sellado',this)" data-filter="Sellado">📦 Sellados</button>
+          <button class="fbtn" onclick="setFilter('Usado',this)" data-filter="Usado">🔄 Seminuevos</button>
+          <button class="fbtn" onclick="setFilter('custom',this)" data-filter="custom">⭐ Mis agregados</button>
+          <button class="fbtn" onclick="setFilter('hidden',this)" data-filter="hidden">🙈 Ocultos</button>
+        </div>
+
+        <div id="mobileFilterBar">
+          <button class="fbtn active" onclick="setFilter('all',this)" data-filter="all">Todos</button>
+          <button class="fbtn" onclick="setFilter('Sellado',this)" data-filter="Sellado">📦 Sellados</button>
+          <button class="fbtn" onclick="setFilter('Usado',this)" data-filter="Usado">🔄 Seminuevos</button>
+          <button class="fbtn" onclick="setFilter('custom',this)" data-filter="custom">⭐ Mis agregados</button>
+          <button class="fbtn" onclick="setFilter('hidden',this)" data-filter="hidden">🙈 Ocultos</button>
+        </div>
+
+        <div class="prod-grid" id="prodGrid"></div>
+      </div>
+
+      <div id="view-instrucciones" hidden style="display:none">
+        <div id="connectedUrl" hidden></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ══ MODAL ════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Nuevo producto</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" id="f-tag">
+            <option value="Sellado">📦 Sellado (nuevo)</option>
+            <option value="Usado">🔄 Seminuevo (usado)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Precio USD</label>
+          <input type="number" class="form-input" id="f-usd" placeholder="840" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Modelo del equipo</label>
+          <select class="form-select" id="f-model-picker" onchange="chooseDriveModel()" aria-label="Modelo de iPhone">
+            <option value="">Elegí un modelo</option>
+          </select>
+          <input type="text" class="form-input" id="f-name" placeholder="iPhone 16 Pro" oninput="renderDrivePhotos()" style="margin-top:8px">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción corta</label>
+          <input type="text" class="form-input" id="f-storage" placeholder="128 GB · Negro · Bat. 95%">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Stock disponible</label>
+          <input type="number" class="form-input" id="f-stock" placeholder="0" min="0" step="1" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Publicación</label>
+          <label style="display:flex;align-items:center;gap:10px;min-height:45px;cursor:pointer;color:var(--txt2);font-size:.82rem">
+            <input type="checkbox" id="f-active" style="width:18px;height:18px;accent-color:#3b82f6"> Visible en la tienda
+          </label>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Imagen del producto</label>
+          <input type="url" class="form-input" id="f-image" placeholder="Elegí una imagen abajo o pegá una URL HTTPS" inputmode="url" oninput="markDriveSelection()">
+          <div class="drive-picker">
+            
+            <label for="f-color" class="form-label">Color del equipo</label>
+            <input type="text" class="form-input" id="f-color" placeholder="Ej.: Negro, Rosa, Azul Titanio">
+            <p class="drive-photo-status" id="drivePhotoStatus">Cargando fotos…</p>
+            <div class="drive-images" id="drivePhotoGrid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Descripción completa</label>
+          <textarea class="form-textarea" id="f-desc" placeholder="Detalle del producto, estado, accesorios, garantía, etc."></textarea>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Especificaciones técnicas</label>
+          <div class="spec-quick-btns" id="specQuickBtns">
+            <span class="spec-quick-label">Agregar rápido:</span>
+            
+            
+            <button type="button" class="spec-quick" onclick="addSpecKey('Almacenamiento')">Almacenamiento</button>
+            <button type="button" class="spec-quick" onclick="addSpecKey('Batería')">Batería</button>
+            <button type="button" class="spec-quick" onclick="addSpecKey('Color')">Color</button>
+            <button type="button" class="spec-quick" onclick="addSpecKey('Cámara')">Cámara</button>
+            <button type="button" class="spec-quick" onclick="addSpecKey('Sistema')">Sistema</button>
+            <button type="button" class="spec-quick" onclick="addSpecKey('Garantía')">Garantía</button>
+            <button type="button" class="spec-quick" onclick="addSpecKey('Conectividad')">Conectividad</button>
+          </div>
+          <div id="specsContainer" class="list-container" style="margin-bottom:6px"></div>
+          <button class="add-row-btn" onclick="addSpec()">+ Agregar especificación manual</button>
+        </div>
+      </div>
+      <div class="form-row full" hidden style="display:none!important">
+        <div class="form-group">
+          <label class="form-label">Puntos destacados</label>
+          <div class="spec-quick-btns">
+            <span class="spec-quick-label">Agregar rápido:</span>
+            <button type="button" class="spec-quick" onclick="addBen('Garantía Oficial Apple')">Garantía Apple</button>
+            <button type="button" class="spec-quick" onclick="addBen('Caja y accesorios originales')">Con caja</button>
+            <button type="button" class="spec-quick" onclick="addBen('Batería al 100%')">Bat. 100%</button>
+            <button type="button" class="spec-quick" onclick="addBen('Sin detalles estéticos')">Sin detalles</button>
+            <button type="button" class="spec-quick" onclick="addBen('Face ID funcionando perfectamente')">Face ID OK</button>
+            <button type="button" class="spec-quick" onclick="addBen('Cámara en perfecto estado')">Cámara OK</button>
+          </div>
+          <div id="bensContainer" class="list-container" style="margin-bottom:6px"></div>
+          <button class="add-row-btn" onclick="addBen('')">+ Agregar punto manual</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="cancel-btn" onclick="closeModal()">Cancelar</button>
+      <button class="save-btn" id="saveBtn" onclick="saveProduct()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Guardar producto
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ════════════════════════════════════════════════════ -->
+<div class="toast" id="toast">
+  <span id="toastIcon"></span>
+  <span class="toast-msg" id="toastMsg"></span>
+</div>
+
+
+<script>
+
+
+/* ── SUPABASE AUTH + REST: SIN GOOGLE SHEETS ── */
+const SUPABASE_URL='https://hogpmfyvatvoivbbxdrm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_QIDIu8x0ZU-SI3JetHy1DQ_rcIMTFio";
+const SESSION_KEY='usci_supabase_auth_session';
+let authSession=null;
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function saveAuthSession(s){
+  authSession=s;
+  if(s)sessionStorage.setItem(SESSION_KEY,JSON.stringify(s));
+  else sessionStorage.removeItem(SESSION_KEY);
+}
+function showLoginError(message){
+  const el=document.getElementById('loginError');
+  el.textContent=message;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',6000);
+}
+async function loginRequest(url,payload){
+  const response=await fetch(SUPABASE_URL+url,{
+    method:'POST',
+    headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.msg||data.error_description||data.message||'No se pudo autenticar');
+  return data;
+}
+async function getAccessToken(){
+  if(!authSession?.access_token)throw new Error('Iniciá sesión para administrar productos');
+  if((Number(authSession.expires_at)||0)-Date.now()/1000>60)return authSession.access_token;
+  if(!authSession.refresh_token)throw new Error('La sesión expiró. Ingresá nuevamente.');
+  const refreshed=await loginRequest('/auth/v1/token?grant_type=refresh_token',{refresh_token:authSession.refresh_token});
+  saveAuthSession({...refreshed,expires_at:Math.floor(Date.now()/1000)+Number(refreshed.expires_in||3600)});
+  return authSession.access_token;
+}
+async function supabaseRequest(method,endpoint,payload=null,opts={}){
+  const token=await getAccessToken();
+  const headers={
+    'apikey':SUPABASE_PUBLISHABLE_KEY,
+    'Authorization':'Bearer '+token,
+    'Accept':'application/json',
+    ...(payload!==null?{'Content-Type':'application/json'}:{})
+  };
+  if(opts.prefer)headers['Prefer']=opts.prefer;
+  const response=await fetch(SUPABASE_URL+'/rest/v1/'+endpoint,{
+    method,headers,cache:'no-store',...(payload!==null?{body:JSON.stringify(payload)}:{})
+  });
+  const raw=await response.text();
+  let data=null;try{data=raw?JSON.parse(raw):null}catch{data=raw}
+  if(!response.ok)throw new Error((data&&data.message)||'Error HTTP '+response.status);
+  return data;
+}
+async function verifyAdmin(){
+  const token=await getAccessToken();
+  const response=await fetch(SUPABASE_URL+'/auth/v1/user',{
+    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token},cache:'no-store'
+  });
+  if(!response.ok)throw new Error('La sesión no está vigente');
+  const user=await response.json();
+  if(!user?.id)throw new Error('No se pudo verificar la cuenta');
+  const rows=await supabaseRequest('GET','catalog_admins?select=user_id,role&user_id=eq.'+encodeURIComponent(user.id));
+  if(!Array.isArray(rows)||!rows.some(a=>a.role==='admin')){
+    throw new Error('Esta cuenta todavía no está autorizada como administradora de US Cellular Import.');
+  }
+  return user;
+}
+
+/* Fotos importadas desde Drive a la biblioteca Supabase */
+let drivePhotos=[];
+let drivePhotoError='';
+function modelKey(text){
+  return String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+}
+function selectDrivePhoto(entry){
+  document.getElementById('f-image').value=entry.image_url;
+  if(entry.color){
+    document.getElementById('f-color').value=entry.color;
+    const existing=[...document.querySelectorAll('#specsContainer .spec-pair')].find(row=>row.querySelector('.spec-key')?.value.trim().toLowerCase()==='color');
+    if(existing)existing.querySelector('.spec-val').value=entry.color;
+    else addSpec('Color',entry.color);
+  }
+  markDriveSelection();
+}
+function markDriveSelection(){
+  const url=document.getElementById('f-image').value.trim();
+  document.querySelectorAll('#drivePhotoGrid .drive-image').forEach(button=>{
+    button.classList.toggle('chosen',button.dataset.url===url);
+  });
+}
+function chooseDriveModel(){
+  const picker=document.getElementById('f-model-picker');
+  if(picker.value)document.getElementById('f-name').value=picker.value;
+  document.getElementById('f-image').value='';
+  document.getElementById('f-color').value='';
+  renderDrivePhotos();
+}
+function renderDrivePhotos(){
+  const model=document.getElementById('f-name').value.trim();
+  const picker=document.getElementById('f-model-picker');
+  const match=[...picker.options].find(option=>modelKey(option.value)===modelKey(model));
+  picker.value=match?.value||'';
+  const grid=document.getElementById('drivePhotoGrid');
+  const status=document.getElementById('drivePhotoStatus');
+  grid.replaceChildren();
+  if(drivePhotoError){status.textContent='No se pudieron cargar las fotos: '+drivePhotoError;return;}
+  const key=modelKey(model);
+  const family=k=>k.replace(/pro\s*max$/,'pro');
+  const exact=drivePhotos.filter(row=>modelKey(row.model)===key);
+  const shared=/pro(?:\s*max)?$/.test(key)?drivePhotos.filter(row=>family(modelKey(row.model))===family(key)&&modelKey(row.model)!==key):[];
+  const colors=new Set(exact.map(row=>modelKey(row.color)));
+  const photos=[...exact,...shared.filter(row=>!colors.has(modelKey(row.color)))];
+  if(!model){status.textContent='Seleccioná un modelo para ver sus fotografías.';return;}
+  status.textContent=photos.length
+   ? photos.length+' fotos disponibles. Seleccioná el color que corresponde al equipo.'
+   : 'Sin fotos disponibles. Podés ingresar una URL manual.';
+  photos.forEach(photo=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='drive-image';
+    button.dataset.url=photo.image_url;
+    button.title=photo.filename;
+    const image=document.createElement('img');
+    image.src=photo.image_url;
+    image.alt=photo.color?photo.model+' '+photo.color:photo.filename;
+    image.loading='lazy';
+    window.iPhoneClubFitImage?.(image);
+    image.onerror=()=>{image.onerror=null;image.src='https://lh3.googleusercontent.com/d/'+photo.drive_file_id+'=w600';};
+    const label=document.createElement('span');
+    label.textContent=photo.color||'Color no identificado';
+    button.append(image,label);
+    button.addEventListener('click',()=>selectDrivePhoto(photo));
+    grid.appendChild(button);
+  });
+  markDriveSelection();
+}
+function populateDriveModels(){
+  const picker=document.getElementById('f-model-picker');
+  const prev=picker.value,entered=document.getElementById('f-name').value.trim();
+  const models=[...new Set([...drivePhotos.map(p=>p.model),...Object.values(customProducts).map(p=>p.name)])]
+   .filter(Boolean).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+  picker.replaceChildren(new Option('Elegí un modelo',''));
+  for(const model of models)picker.add(new Option(model,model));
+  picker.value=models.find(m=>modelKey(m)===modelKey(entered))||models.find(m=>modelKey(m)===modelKey(prev))||'';
+}
+async function loadDrivePhotos(){
+  try{
+    const rows=await supabaseRequest('GET','catalog_photo_library?select=model,color,filename,image_url,drive_file_id&order=model.asc,color.asc,sort_order.asc&limit=500');
+    if(!Array.isArray(rows))throw Error('Formato de fotografías inesperado');
+    drivePhotos=rows;
+    drivePhotoError='';
+  }catch(error){
+    drivePhotos=[];
+    drivePhotoError=error.message;
+    console.error('Error al consultar fotos',error);
+  }
+  populateDriveModels();
+  renderDrivePhotos();
+}
+
+async function enterAdmin(){
+  await verifyAdmin();
+  document.getElementById('loginScreen').classList.remove('show');
+  document.getElementById('appShell').style.display='block';
+  document.getElementById('connectedUrl').textContent=SUPABASE_URL;
+  await refreshAll();
+  await loadDrivePhotos();
+}
+async function doLogin(){
+  const email=document.getElementById('adminEmail').value.trim();
+  const password=document.getElementById('pwInput').value;
+  if(!email||!password){showLoginError('Ingresá el correo y la contraseña');return}
+  try{
+    const session=await loginRequest('/auth/v1/token?grant_type=password',{email,password});
+    saveAuthSession({...session,expires_at:Math.floor(Date.now()/1000)+Number(session.expires_in||3600)});
+    await enterAdmin();
+    document.getElementById('pwInput').value='';
+  }catch(error){
+    saveAuthSession(null);
+    showLoginError(error.message);
+  }
+}
+async function doLogout(){
+  try{
+    const token=authSession?.access_token;
+    if(token)await fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',headers:{
+      apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token
+    }});
+  }catch(_e){}
+  saveAuthSession(null);
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('loginScreen').classList.add('show');
+}
+function rowToProduct(r){
+  const specs=(r.specifications&&typeof r.specifications==='object'&&!Array.isArray(r.specifications))?r.specifications:{};
+  const extras=[r.storage,r.color].filter(Boolean).join(' · ');
+  return {id:r.id,tag:r.category==='sellado'?'Sellado':'Usado',name:r.name,
+    storage:extras,image:r.image_url||'',usd:Number(r.price_usd)||0,price:Number(r.price_ars)||0,
+    description:r.description||'',specs,benefits:Array.isArray(r.benefits)?r.benefits:[],
+    stock:Number(r.stock)||0,is_active:r.is_active};
+}
+
+let allProducts = {};   // {id: product}  (base + custom)
+let customProducts = {};
+let hiddenIds = [];
+let currentFilter = 'all';
+
+// Base products (hardcoded for display in admin)
+const BASE_PRODUCTS = {};
+
+// ═══════════════════════════════════════════════════════════════
+//  REFRESH
+// ═══════════════════════════════════════════════════════════════
+
+async function refreshAll(){
+  setSyncStatus('syncing','Sincronizando...');
+  try{
+    let rows=[],offset=0,chunk=[];
+    do{
+      chunk=await supabaseRequest('GET','catalog_products?select=*&order=sort_order.asc,created_at.desc&limit=500&offset='+offset);
+      if(!Array.isArray(chunk))throw new Error('Respuesta de catálogo inválida');
+      rows.push(...chunk);offset+=chunk.length;
+    }while(chunk.length===500);
+    customProducts=Object.fromEntries(rows.map(r=>[r.id,rowToProduct(r)]));
+    allProducts={...customProducts};
+    hiddenIds=rows.filter(r=>!r.is_active).map(r=>r.id);
+    renderStats();renderGrid();updateSidebarCounts();
+    setSyncStatus('synced','Sincronizado');
+    return rows;
+  }catch(error){
+    setSyncStatus('error','Sin conexión');
+    toast('error','❌','No se pudo completar la operación: '+error.message);
+    throw error;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════════
+function renderGrid(){
+  const grid = document.getElementById('prodGrid');
+  grid.innerHTML = '';
+  let count = 0;
+
+ Object.entries(allProducts)
+
+.sort((a,b)=>{
+
+  const getOrder = (name)=>{
+
+    name = name.toLowerCase();
+
+    if(name.includes('13 pro max')) return 1304;
+    if(name.includes('13 pro'))     return 1303;
+    if(name.includes('13'))         return 1302;
+
+    if(name.includes('14 pro max')) return 1404;
+    if(name.includes('14 pro'))     return 1403;
+    if(name.includes('14'))         return 1402;
+
+    if(name.includes('15 pro max')) return 1504;
+    if(name.includes('15 pro'))     return 1503;
+    if(name.includes('15'))         return 1502;
+
+    if(name.includes('16 pro max')) return 1604;
+    if(name.includes('16 pro'))     return 1603;
+    if(name.includes('16'))         return 1602;
+
+    if(name.includes('17 pro max')) return 1704;
+    if(name.includes('17 pro'))     return 1703;
+    if(name.includes('17'))         return 1702;
+
+    return 0;
+  };
+
+  return getOrder(a[1].name) - getOrder(b[1].name);
+
+})
+
+.forEach(([id, p]) => {
+    const isCustom = true;
+    const isHidden = hiddenIds.includes(id);
+
+    if(currentFilter === 'Sellado'  && p.tag !== 'Sellado') return;
+    if(currentFilter === 'Usado'    && p.tag !== 'Usado')   return;
+    if(currentFilter === 'custom'   && !isCustom)           return;
+    if(currentFilter === 'hidden'   && !isHidden)           return;
+
+    count++;
+    const card = document.createElement('div');
+    card.className = `prod-card ${isCustom?'is-custom':'is-base'} ${isHidden?'is-hidden':''}`;
+
+    const editBtn = isCustom
+      ? `<button class="pca pca-edit" onclick="editProduct('${id}')">✏️ Editar</button>` : '';
+    const hideBtn = isHidden
+      ? `<button class="pca pca-show" onclick="toggleHide('${id}')">👁 Mostrar</button>`
+      : `<button class="pca pca-hide" onclick="toggleHide('${id}')">🙈 Ocultar</button>`;
+    const delBtn = isCustom
+      ? `<button class="pca pca-del" onclick="deleteProduct('${id}')" title="Eliminar">🗑️</button>` : '';
+
+    card.innerHTML = `
+      <div class="pc-bar ${p.tag==='Usado'?'used':''} ${isCustom?'custom':''} ${isHidden?'hidden':''}"></div>
+      <div class="pc-icon">📱</div>
+      <div class="pc-info">
+        <div class="pc-top">
+          <div class="pc-name">${escapeHtml(p.name)}</div>
+          <span class="chip ${p.tag==='Sellado'?'chip-sell':'chip-used'}">${escapeHtml(p.tag)}</span>
+          ${isCustom?'<span class="chip chip-custom">Custom</span>':''}
+          ${isHidden?'<span class="chip chip-hidden">Oculto</span>':''}
+        </div>
+        <div class="pc-storage">${escapeHtml(p.storage||'')}</div>
+      </div>
+      <div class="pc-right">
+        <div class="pc-price">${p.usd>0?"USD "+escapeHtml(p.usd):"A cotizar"}</div>
+        <div class="pc-actions">${editBtn}${hideBtn}${delBtn}</div>
+      </div>`;
+
+    const phoneHolder=card.querySelector('.pc-icon');
+    if(phoneHolder&&p.image){
+      const image=document.createElement('img');
+      image.src=p.image;image.loading='lazy';
+      image.alt=(p.name||'iPhone')+' '+(p.storage||'');
+      image.addEventListener('error',()=>{phoneHolder.textContent='📱';},{once:true});
+      phoneHolder.replaceChildren(image);
+      window.iPhoneClubFitImage?.(image);
+    }
+    grid.appendChild(card);
+  });
+
+  if(count === 0){
+    grid.innerHTML = `<div class="empty">
+      <span class="empty-icon">📭</span>
+      <div class="empty-title">Sin productos en esta vista</div>
+      <p>Cambiá el filtro o agregá productos nuevos</p>
+    </div>`;
+  }
+}
+
+function renderStats(){
+  const total   = Object.keys(allProducts).length;
+  const sellados = Object.values(allProducts).filter(p=>p.tag==='Sellado').length;
+  const usados   = Object.values(allProducts).filter(p=>p.tag==='Usado').length;
+  const custom   = Object.keys(customProducts).length;
+  const hidden   = hiddenIds.length;
+
+  document.getElementById('st-total').textContent   = total;
+  document.getElementById('st-sellados').textContent = sellados;
+  document.getElementById('st-usados').textContent   = usados;
+  document.getElementById('st-custom').textContent   = custom;
+  document.getElementById('st-hidden').textContent   = hidden;
+}
+
+function updateSidebarCounts(){
+  const total  = Object.keys(allProducts).length;
+  const sell   = Object.values(allProducts).filter(p=>p.tag==='Sellado').length;
+  const usado  = Object.values(allProducts).filter(p=>p.tag==='Usado').length;
+  const custom = Object.keys(customProducts).length;
+  const hidden = hiddenIds.length;
+  document.getElementById('cnt-all').textContent    = total;
+  document.getElementById('cnt-sellado').textContent = sell;
+  document.getElementById('cnt-usado').textContent   = usado;
+  document.getElementById('cnt-custom').textContent  = custom;
+  document.getElementById('cnt-hidden').textContent  = hidden;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  FILTER
+// ═══════════════════════════════════════════════════════════════
+function setFilter(f, el){
+  currentFilter = f;
+  document.querySelectorAll('.fbtn, .sb-btn').forEach(b=>{
+    if(b.dataset && b.dataset.filter !== undefined) b.classList.remove('active');
+    if(b.classList.contains('sb-btn')) b.classList.remove('active');
+  });
+  if(el){
+    // activate all filter buttons with same data-filter (desktop + mobile bar)
+    document.querySelectorAll(`[data-filter="${f}"]`).forEach(b=>b.classList.add('active'));
+  }
+  showView('productos');
+  renderGrid();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TOGGLE HIDE
+// ═══════════════════════════════════════════════════════════════
+
+async function toggleHide(id){
+  const currentlyHidden=hiddenIds.includes(id);
+  setSyncStatus('syncing','Guardando...');
+  try{
+    await supabaseRequest('PATCH','catalog_products?id=eq.'+encodeURIComponent(id),{is_active:currentlyHidden},{prefer:'return=minimal'});
+    await refreshAll();
+    toast('success','✅',currentlyHidden?'Producto publicado':'Producto ocultado');
+  }catch(e){setSyncStatus('error','Error');toast('error','❌',e.message)}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════════════════════════
+
+async function deleteProduct(id){
+  if(!confirm('¿Eliminar definitivamente este producto del catálogo? Esta acción no se puede deshacer.'))return;
+  try{
+    await supabaseRequest('DELETE','catalog_products?id=eq.'+encodeURIComponent(id),null,{prefer:'return=minimal'});
+    await refreshAll();
+    toast('success','✅','Producto eliminado del catálogo');
+  }catch(e){setSyncStatus('error','Error');toast('error','❌',e.message)}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  MODAL
+// ═══════════════════════════════════════════════════════════════
+let editingId = null;
+let benCount = 0;
+let specCount = 0;
+
+
+function openModal(id){
+  editingId=id||null;
+  document.getElementById('modalTitle').textContent=id?'Editar producto':'Nuevo producto';
+  clearForm();
+  const p=id?customProducts[id]:null;
+  if(p){
+    document.getElementById('f-tag').value=p.tag||'Sellado';
+    document.getElementById('f-usd').value=p.usd||'';
+    document.getElementById('f-name').value=p.name||'';
+    document.getElementById('f-color').value=(p.specs?.Color||p.storage?.split('·')[1]||'').trim();
+    document.getElementById('f-storage').value=p.storage||'';
+    document.getElementById('f-stock').value=p.stock??0;
+    document.getElementById('f-image').value=p.image||'';
+    document.getElementById('f-active').checked=!!p.is_active;
+    document.getElementById('f-desc').value=p.description||'';
+    if(p.specs)Object.entries(p.specs).forEach(([k,v])=>addSpec(String(k),String(v)));
+    if(p.benefits)p.benefits.forEach(b=>addBen(String(b)));
+  }else{
+    ['Almacenamiento','Batería','Color'].forEach(k=>addSpec(k,''));
+    for(let i=0;i<3;i++)addBen('');
+  }
+  populateDriveModels();
+  renderDrivePhotos();
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(()=>document.getElementById('f-name').focus(),80);
+}
+
+function editProduct(id){ openModal(id); }
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+
+function clearForm(){
+  ['f-usd','f-name','f-storage','f-desc','f-image','f-color'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  document.getElementById('f-tag').value='Sellado';
+  document.getElementById('f-stock').value='0';
+  document.getElementById('f-active').checked=false;
+  document.getElementById('bensContainer').innerHTML='';
+  document.getElementById('specsContainer').innerHTML='';
+  benCount=0;specCount=0;
+}
+
+function addBen(val=''){
+  // Don't add duplicate if quick-add
+  if(val){
+    const existing = [...document.querySelectorAll('#bensContainer .list-input')].map(i=>i.value.trim());
+    if(existing.includes(val)) return;
+  }
+  const id = 'ben-'+(++benCount);
+  const d = document.createElement('div');
+  d.className='list-item';d.id=id;
+  d.innerHTML=`<input type="text" class="list-input" value="${escapeHtml(val)}" placeholder="ej: Garantía Oficial Apple">
+               <button type="button" class="list-rm" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  document.getElementById('bensContainer').appendChild(d);
+}
+
+function addSpecKey(key){
+  // If key already exists, focus its value input
+  const existing = [...document.querySelectorAll('#specsContainer .spec-key')].find(k=>k.value.trim()===key);
+  if(existing){
+    const valInput = existing.closest('.list-item').querySelector('.spec-val');
+    valInput.focus(); valInput.select();
+    existing.closest('.list-item').style.background='var(--accent-dim)';
+    setTimeout(()=>existing.closest('.list-item').style.background='',800);
+    return;
+  }
+  addSpec(key,'', true);
+}
+
+function addSpec(key='',val='', focusVal=false){
+  const id = 'spec-'+(++specCount);
+  const d = document.createElement('div');
+  d.className='list-item spec-pair';d.id=id;
+  d.innerHTML=`<input type="text" class="spec-key" value="${escapeHtml(key)}" placeholder="ej: Garantía">
+               <input type="text" class="spec-val" value="${val.replace(/"/g,'&quot;')}" placeholder="ej: A18 Pro">
+               <button type="button" class="list-rm" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  document.getElementById('specsContainer').appendChild(d);
+  if(focusVal){
+    setTimeout(()=>d.querySelector('.spec-val').focus(), 30);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SAVE PRODUCT → SHEETS
+// ═══════════════════════════════════════════════════════════════
+
+async function saveProduct(){
+  const name=document.getElementById('f-name').value.trim();
+  const storageText=document.getElementById('f-storage').value.trim();
+  const usd=Number(document.getElementById('f-usd').value);
+  const stock=Number(document.getElementById('f-stock').value);
+  const image=document.getElementById('f-image').value.trim();
+  const category=document.getElementById('f-tag').value==='Sellado'?'sellado':'seminuevo';
+  const active=document.getElementById('f-active').checked;
+  const description=document.getElementById('f-desc').value.trim();
+  if(name.length<2){toast('warning','⚠️','Ingresá el modelo del equipo');return}
+  if(!Number.isFinite(usd)||usd<0){toast('warning','⚠️','Ingresá un precio USD válido');return}
+  if(!Number.isInteger(stock)||stock<0){toast('warning','⚠️','El stock debe ser un número entero igual o mayor a cero');return}
+  if(image&&!/^https:\/\//i.test(image)){toast('warning','⚠️','La imagen debe tener una URL HTTPS');return}
+  const specs={};
+  document.querySelectorAll('#specsContainer .spec-pair').forEach(row=>{
+    const k=row.querySelector('.spec-key').value.trim();
+    const v=row.querySelector('.spec-val').value.trim();
+    if(k&&v)specs[k]=v;
+  });
+  const benefits=[...document.querySelectorAll('#bensContainer .list-input')].map(el=>el.value.trim()).filter(Boolean);
+  const storage=(specs['Almacenamiento']||storageText.split('·')[0]||'').trim();
+  const color=(document.getElementById('f-color').value.trim()||specs['Color']||storageText.split('·')[1]||'').trim();
+  if(color)specs['Color']=color;
+  const batteryRaw=(specs['Batería']||storageText.match(/bat(?:ería)?\.?\s*(\d{2,3})%/i)?.[1]||'');
+  const batteryNumber=parseInt(String(batteryRaw).replace(/[^\d]/g,''),10);
+  const data={
+    name,category,storage,color,price_usd:usd,stock,image_url:image||null,
+    description,specifications:specs,benefits,is_active:active,
+    battery_percent:Number.isInteger(batteryNumber)&&batteryNumber>=0&&batteryNumber<=100?batteryNumber:null
+  };
+  const button=document.getElementById('saveBtn'),id=editingId,previous=button.innerHTML;
+  button.disabled=true;button.textContent='Guardando...';
+  try{
+    if(id)await supabaseRequest('PATCH','catalog_products?id=eq.'+encodeURIComponent(id),data,{prefer:'return=minimal'});
+    else await supabaseRequest('POST','catalog_products',data,{prefer:'return=minimal'});
+    closeModal();
+    await refreshAll();
+    toast('success','✅',id?'Producto actualizado':'Producto guardado');
+  }catch(error){toast('error','❌','Error al guardar: '+error.message)}
+  finally{button.disabled=false;button.innerHTML=previous}
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════════
+function showView(v){
+  document.getElementById('view-productos').style.display    = v==='productos'    ?'block':'none';
+  document.getElementById('view-instrucciones').style.display = v==='instrucciones'?'block':'none';
+}
+
+function setSyncStatus(state, label){
+  const el = document.getElementById('syncStatus');
+  const lb = document.getElementById('syncLabel');
+  el.className = 'sync-dot ' + state;
+  lb.textContent = label;
+  const dot = el.querySelector('.dot');
+  if(state==='syncing'){
+    dot.style.animation='spin .8s linear infinite';
+    dot.style.borderRadius='0';
+    dot.style.width='10px';dot.style.height='10px';
+    dot.textContent='↻';dot.style.background='none';dot.style.color='currentColor';
+    dot.style.fontSize='.75rem';
+  } else {
+    dot.style.animation='pulse 2s infinite';
+    dot.style.borderRadius='50%';
+    dot.style.width='7px';dot.style.height='7px';
+    dot.textContent='';dot.style.background='currentColor';dot.style.fontSize='';
+  }
+}
+
+
+function copyApiUrl(){
+  navigator.clipboard.writeText(SUPABASE_URL).then(()=>toast('success','✅','URL copiada'));
+}
+
+let toastTimer;
+function toast(type, icon, msg){
+  const el = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent  = msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════════
+
+(async function boot(){
+  document.getElementById('loginScreen').classList.add('show');
+  document.getElementById('connectedUrl').textContent=SUPABASE_URL;
+  try{
+    const stored=sessionStorage.getItem(SESSION_KEY);
+    if(stored){
+      saveAuthSession(JSON.parse(stored));
+      await enterAdmin();
+    }
+  }catch(error){
+    saveAuthSession(null);
+    if(error.message)showLoginError(error.message);
+  }
+})();
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+document.getElementById('pwInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('adminEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+</script>
+</body>
+</html>
