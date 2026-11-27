@@ -538,7 +538,14 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
             <label for="f-color" class="form-label">Color del equipo</label>
             <input type="text" class="form-input" id="f-color" placeholder="Ej.: Negro, Rosa, Azul Titanio">
             <p class="drive-photo-status" id="drivePhotoStatus">Cargando fotos…</p>
-            <div class="drive-images" id="drivePhotoGrid"></div>
+            <div class="drive-images" id="drivePhotoGrid"></div><div style="margin:12px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)">
+              <strong style="display:block;margin-bottom:6px">Biblioteca de fotos US Cellular Import</strong>
+              <p style="font-size:.78rem;color:var(--txt2);margin-bottom:10px">Descomprimí el ZIP y seleccioná la carpeta iPhones completa. Se subirán las fotos a este Supabase y se ordenarán por modelo y color.</p>
+              <input id="usciPhotoFolder" type="file" accept="image/png,image/jpeg,image/webp" webkitdirectory multiple style="width:100%;font-size:.78rem">
+              <button type="button" class="btn btn-primary" id="usciUploadPhotos" style="margin-top:10px">Importar fotografías a la biblioteca</button>
+              <p id="usciUploadStatus" class="drive-photo-status">78 fotografías esperadas</p>
+            </div>
+            
           </div>
         </div>
       </div>
@@ -1219,6 +1226,41 @@ function toast(type, icon, msg){
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
 document.getElementById('pwInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 document.getElementById('adminEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+async function importUSCIPhotos(){
+ const input=document.getElementById('usciPhotoFolder'),status=document.getElementById('usciUploadStatus'),button=document.getElementById('usciUploadPhotos');
+ const files=[...(input?.files||[])].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
+ if(!files.length){toast('error','⚠️','Primero seleccioná la carpeta iPhones descomprimida');return;}
+ button.disabled=true;let done=0,failed=0;
+ try{
+  const token=await getAccessToken();
+  for(const file of files){
+   const parts=(file.webkitRelativePath||file.name).split('/');
+   const folder=(parts.length>1?parts[parts.length-2]:file.name.replace(/\.[^.]+$/,'')).toLowerCase();
+   let model=folder.replace(/^iphone\s*/,'').replace(/\s+/g,' ').trim();
+   if(model==='14 y plus')model='14';
+   if(model==='17 air')model='17 Air';
+   else if(model==='17 pro max')model='17 Pro Max';
+   else if(model==='16 pro max')model='16 Pro Max';
+   else if(model==='15 pro max')model='15 Pro Max';
+   else if(model==='12 pro max')model='12 Pro Max';
+   else if(model==='11 pro max')model='11 Pro Max';
+   else model=model.replace(/\b\w/g,c=>c.toUpperCase());
+   const color=file.name.replace(/^iphone\d*(?:promax|pro|air|e)?/i,'').replace(/\.(png|jpe?g|webp)$/i,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[-_]+/g,' ').trim()||'Original';
+   const safe=file.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-');
+   const path=encodeURIComponent(model.toLowerCase().replace(/\s+/g,'-'))+'/'+Date.now()+'-'+safe;
+   const response=await fetch(SUPABASE_URL+'/storage/v1/object/usci-iphone-photos/'+path,{method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token,'Content-Type':file.type,'x-upsert':'true'},body:file});
+   if(!response.ok){failed++;continue;}
+   const imageUrl=SUPABASE_URL+'/storage/v1/object/public/usci-iphone-photos/'+path;
+   try{await supabaseRequest('POST','catalog_photo_library',{model:'iPhone '+model,color,filename:file.name,image_url:imageUrl,sort_order:done},{prefer:'return=minimal'});done++}catch(e){failed++}
+   status.textContent='Subidas '+(done+failed)+' / '+files.length+' · '+done+' listas · '+failed+' errores';
+  }
+  await loadDrivePhotos();
+  toast(failed?'error':'success',failed?'⚠️':'✅',done+' fotografías importadas'+(failed?' · '+failed+' errores':''));
+ }catch(e){toast('error','⚠️',e.message||'No se pudieron importar las fotos')}
+ finally{button.disabled=false}
+}
+document.getElementById('usciUploadPhotos')?.addEventListener('click',importUSCIPhotos);
 </script>
 </body>
 </html>
