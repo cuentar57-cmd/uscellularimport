@@ -378,7 +378,7 @@ if(savedCode && byCode.has(savedCode)){
 }
 document.addEventListener("click",event=>{
  const pick=event.target.closest("[data-usci-select-country]");
- if(pick){selectCountry(pick.dataset.usciSelectCountry);return;}
+ if(pick){const country=byCode.get(pick.dataset.usciSelectCountry);if(country&&window.USCI_COUNTRY_INTRO){window.USCI_COUNTRY_INTRO(country,pick,()=>selectCountry(country.code));}else selectCountry(pick.dataset.usciSelectCountry);return;}
  if(event.target.closest("[data-usci-open-country]")){openGate();return;}
  if(event.target.closest("[data-usci-close-country]"))closeGate();
 });
