@@ -8,7 +8,7 @@ window.USCI_CATALOG_READY=(async()=>{
  const photoRes=await fetch(url.replace('/catalog_products','/catalog_photo_library')+'?'+new URLSearchParams({select:'model,image_url,sort_order',order:'sort_order.asc',limit:'500'}),{headers:{apikey:key,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(12000)});
  if(!photoRes.ok)throw new Error('Biblioteca de fotos no disponible');
  const photoRows=await photoRes.json();
- const photoMap={};for(const ph of photoRows){if(ph.model&&!photoMap[ph.model]&&ph.image_url)photoMap[ph.model]=ph.image_url;}
+ const photoMap={};for(const ph of photoRows){if(!ph.model||!ph.image_url)continue;const current=photoMap[ph.model]||'';const isUploaded=ph.image_url.includes('/usci-iphone-photos/');const currentUploaded=current.includes('/usci-iphone-photos/');if(!current||isUploaded&&!currentUploaded)photoMap[ph.model]=ph.image_url;}
  const fallback={'iPhone 11 Pro':'iPhone 11 Pro Max','iPhone 12 Pro':'iPhone 12 Pro Max','iPhone 13 Pro':'iPhone 13 Pro Max','iPhone 14 Pro':'iPhone 14 Pro Max','iPhone 15 Pro Max':'iPhone 15 Pro Max','iPhone 16 Pro':'iPhone 16 Pro Max','iPhone 17 Pro':'iPhone 17 Pro Max','iPhone 18 Pro':'iPhone 18 Pro Max','iPhone 14 Plus':'iPhone 14','iPhone 15 Plus':'iPhone 15','iPhone 16 Plus':'iPhone 16','iPhone 13 mini':'iPhone 13','iPhone Air':'iPhone 17 Air','iPhone Duo':'iPhone 18 Pro Max','iPhone X':'iPhone 11','iPhone XS':'iPhone 11','iPhone XS Max':'iPhone 11','iPhone XR':'iPhone 11'};
  const all=[];let offset=0;
  for(;;){
