@@ -163,6 +163,7 @@ html[data-theme="dark"] .usci-capacity.is-active{background:#173354;color:#b7d8f
 @media(max-width:540px){.usci-capacities{gap:5px}.usci-capacity{font-size:10px;padding:5px 7px;min-height:30px}.usci-capacity-label{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.usci-capacity,.usci-capacity:after,.usci-price-change{animation:none!important;transition:none!important}}
 </style>
+<style>.detail-capacity-picker{margin:16px 0 18px}.detail-capacity-picker .usci-capacity-label{font-size:12px}.detail-capacity-picker .usci-capacities{gap:8px}.detail-capacity-picker .usci-capacity{font-size:13px;min-height:40px;padding:8px 14px}.gallery-caption:empty{display:none}#pageDetailMeta[hidden],#pageDetailDescription[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="usci-country-gate" id="usciCountryGate" role="dialog" aria-modal="true" aria-labelledby="usciCountryTitle" aria-hidden="false">
@@ -244,7 +245,7 @@ html[data-theme="dark"] .usci-capacity.is-active{background:#173354;color:#b7d8f
 
 </div>
 <section class="section category-chooser" aria-label="Categorías principales"><div class="container"><div class="section-top"><p class="mini">EXPLORÁ EL CATÁLOGO</p><h2>Elegí tu iPhone.</h2><p>Dos categorías, una búsqueda más simple.</p></div><div class="collection-row"><a class="collection" href="#sellados"><div class="collection-content"><p class="eyebrow">Nuevos</p><h3>iPhone<br>sellados</h3><span>Explorar modelos</span></div></a><a class="collection" href="#seminuevos"><div class="collection-content"><p class="eyebrow">Usados · 6 meses de garantía</p><h3>iPhone<br>seminuevos</h3><span>Explorar modelos</span></div></a></div></div></section>
-<section id="sellados" class="section"><div class="container"><div class="section-top"><p class="mini">CATÁLOGO / EQUIPOS NUEVOS</p><h2>iPhone sellados.</h2><p>Mínimo total por pedido: 50 pcs, combinando modelos.</p><p>Explorá los modelos nuevos. Consultá capacidades, colores, precios y disponibilidad.</p></div><div class="filter-tools catalog-search-tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg><input id="searchInput" type="search" placeholder="Buscar entre todos los iPhone..." aria-label="Buscar iPhone sellados y seminuevos"></label></div><div class="products-grid" id="catalogGrid"></div><p class="note">Modelos ilustrativos. Los precios y la disponibilidad deben ser confirmados por la empresa.</p></div></section>
+<section id="sellados" class="section"><div class="container"><div class="section-top"><p class="mini">CATÁLOGO / EQUIPOS NUEVOS</p><h2>iPhone sellados.</h2><p>Mínimo total por pedido: 50 pcs, combinando modelos.</p><p>Explorá los modelos nuevos. Consultá capacidades, colores, precios y disponibilidad.</p></div><div class="filter-tools catalog-search-tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg><input id="searchInput" type="search" placeholder="Buscar entre todos los iPhone..." aria-label="Buscar iPhone sellados y seminuevos"></label></div><div class="products-grid" id="catalogGrid"></div><p class="note">Los precios y la disponibilidad deben ser confirmados por la empresa.</p></div></section>
 <section id="seminuevos" class="section alt"><div class="container"><div class="section-top"><p class="mini">CATÁLOGO / EQUIPOS USADOS</p><h2>iPhone seminuevos.</h2><p>Mínimo total por pedido: 50 pcs, combinando modelos.</p><p>Equipos usados con 6 meses de garantía, según lo informado por US Cellular Import. Consultá estado, batería y disponibilidad.</p></div><div class="products-grid" id="usedGrid"></div><p class="note">La cobertura y condiciones de la garantía deben confirmarse con la empresa.</p></div></section>
 
 
@@ -277,11 +278,11 @@ html[data-theme="dark"] .usci-capacity.is-active{background:#173354;color:#b7d8f
           <div class="detail-product-summary">
             <p id="pageDetailTag" class="detail-category"></p>
             <h2 id="pageDetailName"></h2>
-            <p id="pageDetailMeta"></p>
+            <p id="pageDetailMeta" hidden></p><div class="detail-capacity-picker"><div class="usci-capacity-label">Almacenamiento</div><div class="usci-capacities" id="pageDetailCapacities" role="group" aria-label="Almacenamiento"></div></div>
             <div class="detail-product-price">Precio a consultar</div>
           </div>
         </div>
-        <p class="detail-product-description" id="pageDetailDescription"></p>
+        <p class="detail-product-description" id="pageDetailDescription" hidden></p>
         <h3 class="detail-subtitle">Características</h3>
         <div class="detail-spec-grid" id="pageDetailSpecs"></div>
         <ul class="detail-conditions">
@@ -310,14 +311,14 @@ html[data-theme="dark"] .usci-capacity.is-active{background:#173354;color:#b7d8f
 const P=window.USCI_PRODUCTS||[];const MOQ=window.USCI_MIN_ORDER_QTY||50;
 let CART=[];try{CART=JSON.parse(localStorage.getItem('usci-cart-v1'))||[]}catch(e){}const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function visual(p){return `<div class="product-image" ${p.pic?'':'data-empty="1"'}><span class="product-label">${esc(p.tag)}</span>${p.pic?`<img src="${esc(p.pic)}" alt="Imagen ilustrativa de ${esc(p.name)}" loading="eager" decoding="async" onload="this.parentElement.classList.remove('no-photo');this.parentElement.classList.add('loaded')" onerror="this.parentElement.classList.remove('loaded');this.parentElement.classList.add('no-photo')">`:''}<div class="fallback"><small>${esc(p.tag)}</small><b>${esc(p.name)}</b></div></div>`}
+function visual(p){return `<div class="product-image" ${p.pic?'':'data-empty="1"'}><span class="product-label">${esc(p.tag)}</span>${p.pic?`<img src="${esc(p.pic)}" alt="Fotografía de referencia de ${esc(p.name)}" loading="eager" decoding="async" onload="this.parentElement.classList.remove('no-photo');this.parentElement.classList.add('loaded')" onerror="this.parentElement.classList.remove('loaded');this.parentElement.classList.add('no-photo')">`:''}<div class="fallback"><small>${esc(p.tag)}</small><b>${esc(p.name)}</b></div></div>`}
 
 const capacitySelection=new Map();
 function modelGroup(p){return p.cat+'|'+p.name.trim().toLowerCase().replace(/\s+/g,' ')}
 function capacitySize(p){const m=String(p.storage||'').match(/(\d+(?:[.,]\d+)?)\s*(TB|GB)/i);return m?Number(m[1].replace(',','.'))*(m[2].toUpperCase()==='TB'?1024:1):Infinity}
 function groupModels(products){const groups=new Map();for(const p of products){const key=modelGroup(p);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}return [...groups.values()].map(g=>g.sort((a,b)=>capacitySize(a)-capacitySize(b)))}
-function card(group){const key=modelGroup(group[0]);const p=group.find(x=>x.id===capacitySelection.get(key))||group[0];capacitySelection.set(key,p.id);const options=group.map(v=>`<button type="button" class="usci-capacity${v.id===p.id?' is-active':''}" data-action="capacity" data-id="${esc(v.id)}" aria-pressed="${v.id===p.id}">${esc(v.storage||'Consultar')}</button>`).join('');return `<article class="product-card" data-model-group="${esc(key)}">${visual(p)}<div class="product-info"><h3>${esc(p.name)}</h3><div class="usci-capacity-label">Almacenamiento</div><div class="usci-capacities" role="group" aria-label="Almacenamiento">${options}</div><p class="meta">${esc(p.desc)}</p><div class="price" aria-live="polite">${esc(window.USCI_PRICE(p))}</div><div class="subprice">Mínimo total: 50 pcs entre todos los modelos</div><div class="product-actions"><button data-action="add" data-id="${esc(p.id)}">Agregar al carrito</button><button data-action="detail" data-id="${esc(p.id)}">Ver detalles</button></div></div></article>`}
-function chooseCapacity(button,id){const p=P.find(x=>x.id===id),el=button.closest('.product-card');if(!p||!el||modelGroup(p)!==el.dataset.modelGroup)return;capacitySelection.set(modelGroup(p),id);el.querySelectorAll('.usci-capacity').forEach(b=>{const active=b.dataset.id===id;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))});el.querySelector('.meta').textContent=p.desc;const price=el.querySelector('.price');price.textContent=window.USCI_PRICE(p);price.classList.remove('usci-price-change');void price.offsetWidth;price.classList.add('usci-price-change');el.querySelectorAll('[data-action="add"],[data-action="detail"]').forEach(b=>b.dataset.id=id);const img=el.querySelector('.product-image img');if(img&&p.pic&&img.getAttribute('src')!==p.pic){img.src=p.pic}}
+function card(group){const key=modelGroup(group[0]);const p=group.find(x=>x.id===capacitySelection.get(key))||group[0];capacitySelection.set(key,p.id);const options=group.map(v=>`<button type="button" class="usci-capacity${v.id===p.id?' is-active':''}" data-action="capacity" data-id="${esc(v.id)}" aria-pressed="${v.id===p.id}">${esc(v.storage||'Consultar')}</button>`).join('');return `<article class="product-card" data-model-group="${esc(key)}">${visual(p)}<div class="product-info"><h3>${esc(p.name)}</h3><div class="usci-capacity-label">Almacenamiento</div><div class="usci-capacities" role="group" aria-label="Almacenamiento">${options}</div><p class="meta">${esc(p.storage||"")}</p><div class="price" aria-live="polite">${esc(window.USCI_PRICE(p))}</div><div class="subprice">Mínimo total: 50 pcs entre todos los modelos</div><div class="product-actions"><button data-action="add" data-id="${esc(p.id)}">Agregar al carrito</button><button data-action="detail" data-id="${esc(p.id)}">Ver detalles</button></div></div></article>`}
+function chooseCapacity(button,id){const p=P.find(x=>x.id===id),el=button.closest('.product-card');if(!p||!el||modelGroup(p)!==el.dataset.modelGroup)return;capacitySelection.set(modelGroup(p),id);el.querySelectorAll('.usci-capacity').forEach(b=>{const active=b.dataset.id===id;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))});el.querySelector('.meta').textContent=p.storage||'';const price=el.querySelector('.price');price.textContent=window.USCI_PRICE(p);price.classList.remove('usci-price-change');void price.offsetWidth;price.classList.add('usci-price-change');el.querySelectorAll('[data-action="add"],[data-action="detail"]').forEach(b=>b.dataset.id=id);const img=el.querySelector('.product-image img');if(img&&p.pic&&img.getAttribute('src')!==p.pic){img.src=p.pic}}
 function render(){const term=q('#searchInput').value.toLowerCase().trim();const matches=g=>g.some(p=>`${p.name} ${p.tag} ${p.desc} ${p.storage||''}`.toLowerCase().includes(term));const sellados=groupModels(P.filter(p=>p.cat==='sellados')).filter(matches),seminuevos=groupModels(P.filter(p=>p.cat==='seminuevos')).filter(matches);const empty='<div class="empty-results">No hay modelos de esta categoría que coincidan con la búsqueda.</div>';q('#catalogGrid').innerHTML=sellados.length?sellados.map(card).join(''):empty;q('#usedGrid').innerHTML=seminuevos.length?seminuevos.map(card).join(''):empty;qa('.product-image[data-empty="1"]').forEach(el=>el.classList.add('no-photo'))}
 function openCart(){q('#cartDrawer').classList.add('open');q('#overlay').classList.add('open');document.body.style.overflow='hidden'}
 function closeCart(){q('#cartDrawer').classList.remove('open');q('#overlay').classList.remove('open');document.body.style.overflow=''}
@@ -345,7 +346,7 @@ function setupGallery(items,name){
  if(!galleryItems.length){img.hidden=true;fallback.hidden=false;fallback.textContent=name;prev.hidden=true;next.hidden=true;q('#galleryCounter').hidden=true;zoom.hidden=true;thumbs.hidden=true;caption.textContent='Imagen no disponible';return}
  fallback.hidden=true;img.hidden=false;zoom.hidden=false;
  galleryItems.forEach((src,i)=>{const b=document.createElement('button');b.type='button';b.className='gallery-thumb';b.setAttribute('aria-label','Ver fotografía '+(i+1));b.setAttribute('aria-current',i===0?'true':'false');const t=document.createElement('img');t.src=src;t.alt='';b.appendChild(t);b.addEventListener('click',()=>showGalleryImage(i));thumbs.appendChild(b)});
- const multi=galleryItems.length>1;prev.hidden=!multi;next.hidden=!multi;q('#galleryCounter').hidden=!multi;thumbs.hidden=!multi;caption.textContent=multi?'Seleccioná una vista del producto':'Fotografía ilustrativa del modelo';
+ const multi=galleryItems.length>1;prev.hidden=!multi;next.hidden=!multi;q('#galleryCounter').hidden=!multi;thumbs.hidden=!multi;caption.textContent=multi?'Seleccioná una vista del producto':'';
  showGalleryImage(0,false);
 }
 function showGalleryImage(index,animate=true){
@@ -366,7 +367,7 @@ q('#pageDetailImage').onclick=()=>q('#galleryZoom').click();
 
 let selectedDetailId=null;
 let catalogScrollBeforeDetail=0;
-function detail(id, pushHistory=true){
+function detail(id, pushHistory=true, keepScroll=false){
   const p=P.find(x=>x.id===id);
   if(!p)return;
   if(q('#detailPage').hidden) catalogScrollBeforeDetail=window.scrollY;
@@ -375,7 +376,10 @@ function detail(id, pushHistory=true){
   qa('.detail-product-price,.detail-aside-price').forEach(el=>el.textContent=window.USCI_PRICE(p));
   q('#pageDetailTag').textContent=p.tag;
   q('#pageDetailMeta').textContent=p.desc;
-  q('#pageDetailDescription').textContent=p.desc+'. Pedido mínimo general: 50 unidades entre todos los modelos combinados, no por cada modelo. Para conocer las variantes y condiciones, consultá con la empresa.';
+  q('#pageDetailDescription').textContent='';
+  const variants=P.filter(x=>modelGroup(x)===modelGroup(p)).sort((a,b)=>capacitySize(a)-capacitySize(b));
+  capacitySelection.set(modelGroup(p),p.id);
+  q('#pageDetailCapacities').innerHTML=variants.map(v=>`<button type="button" class="usci-capacity${v.id===p.id?' is-active':''}" data-action="detail-capacity" data-id="${esc(v.id)}" aria-pressed="${v.id===p.id}">${esc(v.storage||'Consultar')}</button>`).join('');
   const img=q('#pageDetailImage'),fallback=q('#pageDetailFallback');
   const gallery=Array.isArray(p.gallery)&&p.gallery.length?p.gallery:(p.pic?[p.pic]:[]);
   setupGallery(gallery,p.name);
@@ -385,9 +389,10 @@ function detail(id, pushHistory=true){
   q('#storeMain').hidden=true;
   q('#detailPage').hidden=false;
   if(pushHistory)history.pushState({view:'product',id},'', '#producto-'+encodeURIComponent(id));
-  window.scrollTo({top:0,behavior:'instant'});
+  if(!keepScroll)window.scrollTo({top:0,behavior:'instant'});
 }
 function returnToCatalog(pushHistory=true,restorePosition=true){
+  render();
   q('#detailPage').hidden=true;
   q('#storeMain').hidden=false;
   selectedDetailId=null;
@@ -398,7 +403,7 @@ function closeModal(id){q(id).classList.remove('open')}
 function openQuote(){closeCart();q('#quoteSummary').textContent=CART.length?'Productos seleccionados: '+CART.map(x=>(P.find(p=>p.id===x.id)?.name||x.id)+' × '+x.qty).join(' · '):'Consulta general sobre productos y distribución. Pedido mínimo: 50 unidades combinadas.';q('#quoteModal').classList.add('open')}
 async function submitQuote(e){e.preventDefault();if(CART.length&&CART.reduce((n,x)=>n+(Number(x.qty)||0),0)<MOQ){q('#quoteHint').textContent='Se requieren al menos '+MOQ+' unidades para solicitar cotización de productos.';return}const data={nombre:q('#clientName').value,empresa:q('#clientCompany').value,pais:q('#clientCountry').selectedOptions[0]?.textContent||'',contacto:q('#clientContact').value,observaciones:q('#clientMessage').value};const msg=`Hola US Cellular Import.\nConsulta: ${CART.length?CART.map(x=>x.name+' x'+x.qty).join('; '):'Información comercial general'}\nNombre: ${data.nombre}\nEmpresa: ${data.empresa||'-'}\nPaís: ${data.pais}\nContacto: ${data.contacto}\nObservaciones: ${data.observaciones||'-'}`;try{await navigator.clipboard.writeText(msg);q('#quoteHint').textContent='Consulta copiada. Podés pegarla en un mensaje. Falta conectar el canal oficial de la empresa.'}catch(err){q('#quoteHint').textContent='No se pudo copiar automáticamente. Revisá los datos del formulario antes de enviarlos.'}}
 q('#searchInput').addEventListener('input',()=>window.USCI_CATALOG_READY.then(ok=>{if(ok)render()}));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const{id,action}=b.dataset;if(action==='capacity'){chooseCapacity(b,id);return;}if(action==='add')add(id);if(action==='detail')detail(id);if(action==='qtyplus')qty(id,1);if(action==='qtyminus')qty(id,-1);if(action==='remove'){CART=CART.filter(x=>x.id!==id);localStorage.setItem('usci-cart-v1',JSON.stringify(CART));renderCart()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const{id,action}=b.dataset;if(action==='capacity'){chooseCapacity(b,id);return;}if(action==='detail-capacity'){const current=P.find(p=>p.id===selectedDetailId),next=P.find(p=>p.id===id);if(current&&next&&modelGroup(current)===modelGroup(next)){detail(id,false,true);history.replaceState({view:'product',id},'','#producto-'+encodeURIComponent(id));qa('.detail-product-price,.detail-aside-price').forEach(el=>{el.classList.remove('usci-price-change');void el.offsetWidth;el.classList.add('usci-price-change')});}return;}if(action==='add')add(id);if(action==='detail')detail(id);if(action==='qtyplus')qty(id,1);if(action==='qtyminus')qty(id,-1);if(action==='remove'){CART=CART.filter(x=>x.id!==id);localStorage.setItem('usci-cart-v1',JSON.stringify(CART));renderCart()}});
 document.addEventListener('change',e=>{const input=e.target.closest('[data-qty-id]');if(!input)return;const it=CART.find(x=>x.id===input.dataset.qtyId);if(!it)return;const quantity=Number(input.value);if(!Number.isSafeInteger(quantity)||quantity<1){input.value=it.qty;return}it.qty=quantity;localStorage.setItem('usci-cart-v1',JSON.stringify(CART));renderCart()});q('#openCart').onclick=openCart;q('#closeCart').onclick=closeCart;q('#overlay').onclick=closeCart;q('#clearCart').onclick=()=>{CART=[];localStorage.setItem('usci-cart-v1','[]');renderCart()};q('#checkoutButton').onclick=()=>{location.href='./checkout.html'};q('#openContact').onclick=openQuote;q('#quoteClose').onclick=()=>closeModal('#quoteModal');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&q('#quoteModal').classList.contains('open'))closeModal('#quoteModal')});q('#quoteForm').addEventListener('submit',submitQuote);
 q('#menuButton').onclick=()=>q('#navList').classList.toggle('open');qa('.nav-list a').forEach(a=>a.addEventListener('click',()=>q('#navList').classList.remove('open')));
