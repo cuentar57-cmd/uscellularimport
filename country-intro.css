@@ -36,3 +36,10 @@
 @keyframes usci-progress{to{width:100%}}
 @media(max-width:560px){#usciCountryGate .usci-country-flag{width:36px;height:25px;flex-basis:36px}#usciCountryGate .usci-country-panel{padding:24px 14px}}
 @media(prefers-reduced-motion:reduce){#usciCountryGate *,#usciCountryGate *:before,#usciCountryGate *:after{animation:none!important;transition:none!important}#usciCountryGate .usci-intro-welcome.show{clip-path:none}}
+
+/* Keep the entire intro wordmark inside narrow screens throughout the animation. */
+@media(max-width:600px){
+ #usciCountryGate .usci-intro-logo{font-size:clamp(10px,3.65vw,21px);padding-inline:12px;white-space:nowrap;letter-spacing:.18em}
+ #usciCountryGate.usci-playing .usci-intro-logo{animation-name:usci-logo-mobile}
+}
+@keyframes usci-logo-mobile{0%{opacity:0;letter-spacing:.35em;filter:blur(8px)}45%,75%{opacity:1;letter-spacing:.18em;filter:none}100%{opacity:0;letter-spacing:.18em;transform:scale(1.12);filter:blur(10px)}}
