@@ -420,6 +420,14 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
     <main class="main" id="mainContent">
       <div id="view-productos">
 
+        <details style="margin-bottom:22px;padding:18px;border:1px solid var(--border);border-radius:16px">
+          <summary style="cursor:pointer;font-weight:700">Galería de inicio</summary>
+          <p style="margin:14px 0">Estas fotos aparecen antes del contacto. Si quitás todas, se muestran fotos del catálogo.</p>
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp" id="homeFiles">
+          <button class="btn btn-primary" id="publishPhotos" type="button">Publicar fotos</button>
+          <p id="photoStatus" role="status" style="margin:12px 0"></p>
+          <div id="homeList" class="drive-images"></div>
+        </details>
         <!-- STATS -->
         <div class="stats-row" id="statsRow">
           <div class="stat-card">
@@ -757,11 +765,67 @@ function populateDriveModels(){
   for(const model of models)picker.add(new Option(model,model));
   picker.value=models.find(m=>modelKey(m)===modelKey(entered))||models.find(m=>modelKey(m)===modelKey(prev))||'';
 }
+const homeModel='Galería de inicio';
+const photoStatus=document.getElementById('photoStatus');
+function showHomePhotos(rows){
+  const list=document.getElementById('homeList');
+  list.replaceChildren();
+  for(const row of rows){
+    const button=document.createElement('button');
+    button.className='drive-image';
+    const img=new Image();
+    img.src=row.image_url;
+    img.alt=row.filename;
+    button.append(img,'Quitar de la galería');
+    button.onclick=async()=>{
+      if(!confirm('¿Quitar esta foto de la página principal?'))return;
+      try{
+        const query=new URLSearchParams({model:'eq.'+homeModel,image_url:'eq.'+row.image_url});
+        const deleted=await supabaseRequest('DELETE','catalog_photo_library?'+query,null,{prefer:'return=representation'});
+        if(!deleted?.length)throw Error('No se pudo quitar la foto');
+        button.remove();
+        photoStatus.textContent='Foto retirada de la galería.';
+      }catch(error){photoStatus.textContent=error.message}
+    };
+    list.append(button);
+  }
+}
+document.getElementById('publishPhotos').onclick=async function(){
+  const input=document.getElementById('homeFiles');
+  const files=Array.from(input.files);
+  if(!files.length){photoStatus.textContent='Elegí una o varias fotos.';return}
+  this.disabled=true;
+  input.disabled=true;
+  let count=0;
+  try{
+    for(const file of files){
+      photoStatus.textContent='Subiendo '+(count+1)+' de '+files.length;
+      const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+      if(!ext)throw Error('Usá JPG, PNG o WebP.');
+      const name=crypto.randomUUID()+'.'+ext;
+      const path='usci-iphone-photos/inicio/'+name;
+      const token=await getAccessToken();
+      const response=await fetch(SUPABASE_URL+'/storage/v1/object/'+path,{
+        method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token,'Content-Type':file.type},body:file
+      });
+      if(!response.ok)throw Error('No se pudo subir '+file.name);
+      await supabaseRequest('POST','catalog_photo_library',{
+        model:homeModel,color:'Galería',filename:name,image_url:SUPABASE_URL+'/storage/v1/object/public/'+path,
+        sort_order:Math.floor(Date.now()/1000)+count
+      },{prefer:'return=minimal'});
+      count++;
+    }
+    photoStatus.textContent='Fotos publicadas: '+count;
+    input.value='';
+  }catch(error){photoStatus.textContent='Fotos publicadas: '+count+'. '+error.message}
+  finally{await loadDrivePhotos();this.disabled=false;input.disabled=false}
+};
 async function loadDrivePhotos(){
   try{
     const rows=await supabaseRequest('GET','catalog_photo_library?select=model,color,filename,image_url,drive_file_id&order=model.asc,color.asc,sort_order.asc&limit=500');
     if(!Array.isArray(rows))throw Error('Formato de fotografías inesperado');
-    drivePhotos=rows;
+    drivePhotos=rows.filter(row=>row.model!==homeModel);
+    showHomePhotos(rows.filter(row=>row.model===homeModel));
     drivePhotoError='';
   }catch(error){
     drivePhotos=[];

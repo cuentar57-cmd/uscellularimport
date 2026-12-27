@@ -299,6 +299,7 @@ html:lang(en) .hero h1 [lang="en"], html:lang(nl) .hero h1 [lang="nl"] { display
   .product-image img, .collection, .hero .btn { transition: none; }
 }
 </style>
+<link rel="stylesheet" href="./home-gallery.css">
 </head>
 <body>
 <div class="usci-country-gate" id="usciCountryGate" role="dialog" aria-modal="true" aria-labelledby="usciCountryTitle" aria-hidden="false">
@@ -328,7 +329,7 @@ html:lang(en) .hero h1 [lang="en"], html:lang(nl) .hero h1 [lang="nl"] { display
 
 <header class="header"><div class="container header-inner">
 <a href="#inicio" class="brand" aria-label="US Cellular Import, inicio"><img class="brand-logo-img" src="./uscellular-logo.png" alt="US Cellular" width="350" height="66" loading="eager" decoding="async" fetchpriority="high"></a>
-<nav class="nav-list" id="navList" aria-label="Navegación principal"><a href="#inicio">Inicio</a><a href="#sellados">iPhone sellados</a><a href="#seminuevos">iPhone seminuevos</a><a href="#contacto">Mayoristas</a></nav>
+<nav class="nav-list" id="navList" aria-label="Navegación principal"><a href="#inicio">Inicio</a><a href="#sellados">iPhone sellados</a><a href="#seminuevos">iPhone seminuevos</a><a href="#galeria">Galería</a><a href="#contacto">Mayoristas</a></nav>
 <div class="nav-right"><button class="usci-country-switch" type="button" data-usci-open-country aria-label="Cambiar país"><span class="usci-country-switch-flag" data-usci-current-flag>🌎</span><span data-usci-current-name>Elegí tu país</span></button><button class="icon-button" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema"><svg viewBox="0 0 24 24"><path d="M20.6 13.5A9 9 0 0 1 10.5 3.4 9 9 0 1 0 20.6 13.5Z"/></svg></button><button class="icon-button" id="searchTop" type="button" title="Buscar" aria-label="Buscar productos"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16.2 16.2 4.3 4.3"/></svg></button><button class="icon-button" id="openCart" type="button" aria-label="Abrir carrito"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 10.8h11.2L21 7H6"/><circle cx="9.5" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span class="count" id="cartCount">0</span></button><button class="icon-button mobile-menu" id="menuButton" type="button" aria-label="Abrir menú"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
 </div></header>
 <main id="storeMain">
@@ -389,6 +390,19 @@ html:lang(en) .hero h1 [lang="en"], html:lang(nl) .hero h1 [lang="nl"] { display
 </div></div>
 <ul class="usci-flight-caption"><li><b>1</b>Carga</li><li><b>2</b>Despacho</li><li><b>3</b>Despegue</li></ul>
 <p class="note">Ilustración del proceso. Tiempos, rutas y logística se confirman con la empresa.</p></div></div></section>
+<section class="section alt" id="galeria" aria-labelledby="homeTitle">
+ <div class="container">
+  <div class="section-top"><p class="mini">GALERÍA</p><h2 id="homeTitle">Nuestros productos</h2></div>
+  <div id="homeRail"></div>
+  <div id="homeControls" hidden>
+   <button id="homePrev" aria-label="Foto anterior">←</button>
+   <span id="homeCount"></span>
+   <button id="homeNext" aria-label="Foto siguiente">→</button>
+   <button id="homePlay" aria-label="Pausar galería">Ⅱ</button>
+  </div>
+  <dialog id="homeViewer" aria-label="Foto ampliada"><img alt=""><button aria-label="Cerrar">×</button></dialog>
+ </div>
+</section>
 <section class="section" id="contacto"><div class="container"><div class="section-top"><p class="mini">CONTÁCTANOS</p><h2>¿Qué equipo estás buscando?</h2><p>Podés preparar una consulta comercial sin comprometer una compra.</p></div><div class="button-row" style="justify-content:center"><button class="btn btn-primary" id="openContact">Hacer una consulta</button><a href="#sellados" class="btn btn-secondary">Volver al catálogo</a></div><div class="coverage"><div><h3>Un sitio pensado para Sudamérica.</h3></div><select id="marketSelect" aria-label="Seleccionar país"><option value="">Elegí tu país</option><option value="AR">Argentina</option><option value="BO">Bolivia</option><option value="BR">Brasil</option><option value="CL">Chile</option><option value="CO">Colombia</option><option value="EC">Ecuador</option><option value="PY">Paraguay</option><option value="PE">Perú</option><option value="UY">Uruguay</option><option value="VE">Venezuela</option><option value="GY">Guyana</option><option value="SR">Surinam</option></select></div></div></section>
 </main>
 <main class="detail-page" id="detailPage" hidden aria-labelledby="detailPageHeading">
@@ -441,7 +455,7 @@ html:lang(en) .hero h1 [lang="en"], html:lang(nl) .hero h1 [lang="nl"] { display
     </div>
   </div>
 </main>
-<footer class="footer"><div class="container"><div class="footer-main"><div><div class="footer-brand">US Cellular Import.</div><p>Importaciones de Telefonía Móvil.<br>Catálogo informativo y consultas comerciales en español.</p></div><div class="footer-links"><a href="#inicio">Inicio</a><a href="#sellados">Catálogo</a><a href="#contacto">Mayoristas</a><a href="#contacto">Contacto</a></div></div><div class="foot-bottom"><span>© <span id="year"></span> US Cellular Import</span><span>Catálogo sujeto a confirmación de inventario</span></div></div></footer>
+<footer class="footer"><div class="container"><div class="footer-main"><div><div class="footer-brand">US Cellular Import.</div><p>Importaciones de Telefonía Móvil.<br>Catálogo informativo y consultas comerciales en español.</p></div><div class="footer-links"><a href="#inicio">Inicio</a><a href="#sellados">Catálogo</a><a href="#galeria">Galería</a><a href="#contacto">Mayoristas</a><a href="#contacto">Contacto</a></div></div><div class="foot-bottom"><span>© <span id="year"></span> US Cellular Import</span><span>Catálogo sujeto a confirmación de inventario</span></div></div></footer>
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="cartDrawer" aria-label="Carrito de cotización"><div class="drawer-head"><strong>Tu consulta</strong><button type="button" class="icon-button" id="closeCart" aria-label="Cerrar carrito"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="drawer-items" id="cartItems"></div><div class="usci-cart-minimum" id="cartMinimum" aria-live="polite"></div><div class="drawer-footer"><p><strong>Precios:</strong> en USD por unidad, sujetos a confirmación con el importador.</p><button class="btn btn-primary" id="checkoutButton">Solicitar cotización</button><button class="btn btn-secondary" id="clearCart">Vaciar carrito</button></div></aside>
 <div class="modal" id="quoteModal" aria-label="Solicitud de cotización"><div class="modal-window"><div class="modal-head"><h3>Consulta comercial</h3><button class="icon-button" id="quoteClose" aria-label="Cerrar formulario"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><form class="modal-body quote-form" id="quoteForm"><label class="field">Nombre y apellido<input id="clientName" required placeholder="Tu nombre"></label><label class="field">Empresa / comercio<input id="clientCompany" placeholder="Nombre del negocio"></label><label class="field">País<select id="clientCountry" required><option value="">Seleccionar país</option><option value="AR">Argentina</option><option value="BO">Bolivia</option><option value="BR">Brasil</option><option value="CL">Chile</option><option value="CO">Colombia</option><option value="EC">Ecuador</option><option value="PY">Paraguay</option><option value="PE">Perú</option><option value="UY">Uruguay</option><option value="VE">Venezuela</option><option value="GY">Guyana</option><option value="SR">Surinam</option><option value="OTHER">Otro</option></select></label><label class="field">WhatsApp o correo<input id="clientContact" required placeholder="Número o correo"></label><label class="field wide">Observaciones<textarea id="clientMessage" placeholder="Modelos y cantidades que necesitás"></textarea></label><div class="field wide"><div class="quote-summary" id="quoteSummary"></div></div><div class="field wide"><button class="btn btn-primary" type="submit">Copiar consulta para enviar</button><p class="quote-hint" id="quoteHint">Esta maqueta no envía mensajes: copiaremos el texto para que puedas probar el proceso. El WhatsApp o correo real se conecta cuando el cliente lo confirme.</p></div></form></div></div>
@@ -566,6 +580,7 @@ window.addEventListener('popstate',()=>{
 <script src="./country-language.js?v=2"></script>
 <script>// Catálogo independiente de US Cellular Import. Los precios se cotizan de forma privada.
 window.USCI_PRODUCTS=window.USCI_PRODUCTS||[];
+window.homeSamples=window.USCI_PRODUCTS.slice();
 window.USCI_CART_KEY='usci-cart-v1';
 window.USCI_MIN_ORDER_QTY=50;
 window.USCI_CATALOG_READY=(async()=>{
@@ -573,6 +588,7 @@ window.USCI_CATALOG_READY=(async()=>{
  const key='sb_publishable_QIDIu8x0ZU-SI3JetHy1DQ_rcIMTFio';
  let photoRows=[];
  try{const photoRes=await fetch(url.replace('/catalog_products','/catalog_photo_library')+'?'+new URLSearchParams({select:'model,image_url,sort_order',order:'sort_order.asc',limit:'500'}),{headers:{apikey:key,Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(5000)});if(photoRes.ok){const data=await photoRes.json();if(Array.isArray(data))photoRows=data;}}catch(error){console.warn('Photo library unavailable; using product images',error);}
+ window.homePhotos=photoRows.filter(row=>row.model==='Galería de inicio');
  const photoMap={};for(const ph of photoRows){if(!ph.model||!ph.image_url||!ph.image_url.includes('/usci-iphone-photos/'))continue;const current=photoMap[ph.model]||'';const isUploaded=ph.image_url.includes('/usci-iphone-photos/');const currentUploaded=current.includes('/usci-iphone-photos/');if(!current||isUploaded&&!currentUploaded)photoMap[ph.model]=ph.image_url;}
  const fallback={'iPhone 11 Pro':'iPhone 11 Pro Max','iPhone 12 Pro':'iPhone 12 Pro Max','iPhone 13 Pro':'iPhone 13 Pro Max','iPhone 14 Pro':'iPhone 14 Pro Max','iPhone 15 Pro':'iPhone 15 Pro Max','iPhone 16 Pro':'iPhone 16 Pro Max','iPhone 17 Pro':'iPhone 17 Pro Max','iPhone 18 Pro':'iPhone 18 Pro Max','iPhone 14 Plus':'iPhone 14','iPhone 15 Plus':'iPhone 15','iPhone 16 Plus':'iPhone 16','iPhone 13 mini':'iPhone 13','iPhone Air':'iPhone 17 Air','iPhone Duo':'iPhone 18 Pro Max','iPhone X':'iPhone 11','iPhone XS':'iPhone 11','iPhone XS Max':'iPhone 11','iPhone XR':'iPhone 11'};
  const all=[];let offset=0;
@@ -716,5 +732,6 @@ window.USCI_CATALOG_READY.then(ok=>{if(ok){window.USCI_CATALOG_LOADED=true;if(do
   reduced.addEventListener('change',update);
 })();
 </script>
+<script src="./home-gallery.js"></script>
 </body>
 </html>
