@@ -531,8 +531,12 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
       </div>
       <div class="form-row full">
         <div class="form-group">
-          <label class="form-label">Imagen del producto</label>
+          <label class="form-label">Foto de portada</label>
           <input type="url" class="form-input" id="f-image" placeholder="Elegí una imagen abajo o pegá una URL HTTPS" inputmode="url" oninput="markDriveSelection()">
+          <label class="form-label" for="f-gallery">Fotos adicionales</label>
+          <textarea class="form-input" id="f-gallery" rows="3" placeholder="Una URL HTTPS por línea" oninput="markDriveSelection()"></textarea>
+          <label><input type="checkbox" id="galleryMode"> Elegir fotos adicionales de la biblioteca</label>
+          <p class="drive-photo-status">Tocá de nuevo para quitar una foto. Sin adicionales se muestran las fotos del modelo como referencia.</p>
           <div class="drive-picker">
             
             <label for="f-color" class="form-label">Color del equipo</label>
@@ -686,7 +690,18 @@ let drivePhotoError='';
 function modelKey(text){
   return String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 }
+function extraPhotos(){
+  return [...new Set(document.getElementById('f-gallery').value.split(/\s+/).filter(Boolean))];
+}
 function selectDrivePhoto(entry){
+  if(document.getElementById('galleryMode').checked){
+    const photos=new Set(extraPhotos());
+    if(!photos.delete(entry.image_url))photos.add(entry.image_url);
+    photos.delete(document.getElementById('f-image').value.trim());
+    document.getElementById('f-gallery').value=[...photos].join('\n');
+    markDriveSelection();
+    return;
+  }
   document.getElementById('f-image').value=entry.image_url;
   if(entry.color){
     document.getElementById('f-color').value=entry.color;
@@ -699,13 +714,14 @@ function selectDrivePhoto(entry){
 function markDriveSelection(){
   const url=document.getElementById('f-image').value.trim();
   document.querySelectorAll('#drivePhotoGrid .drive-image').forEach(button=>{
-    button.classList.toggle('chosen',button.dataset.url===url);
+    button.classList.toggle('chosen',button.dataset.url===url||extraPhotos().includes(button.dataset.url));
   });
 }
 function chooseDriveModel(){
   const picker=document.getElementById('f-model-picker');
   if(picker.value)document.getElementById('f-name').value=picker.value;
   document.getElementById('f-image').value='';
+  resetGallery();
   document.getElementById('f-color').value='';
   renderDrivePhotos();
 }
@@ -806,11 +822,11 @@ async function doLogout(){
   document.getElementById('loginScreen').classList.add('show');
 }
 function rowToProduct(r){
-  const specs=(r.specifications&&typeof r.specifications==='object'&&!Array.isArray(r.specifications))?r.specifications:{};
+  const { _gallery:gallery, ...specs }=(r.specifications&&typeof r.specifications==='object'&&!Array.isArray(r.specifications))?r.specifications:{};
   const extras=[r.storage,r.color].filter(Boolean).join(' · ');
   return {id:r.id,tag:r.category==='sellado'?'Sellado':'Usado',name:r.name,
     storage:extras,image:r.image_url||'',usd:Number(r.price_usd)||0,price:Number(r.price_ars)||0,
-    description:r.description||'',specs,benefits:Array.isArray(r.benefits)?r.benefits:[],
+    description:r.description||'',gallery:Array.isArray(gallery)?gallery:[],specs,benefits:Array.isArray(r.benefits)?r.benefits:[],
     stock:Number(r.stock)||0,is_active:r.is_active};
 }
 
@@ -1042,6 +1058,7 @@ function openModal(id){
     document.getElementById('f-storage').value=p.storage||'';
     document.getElementById('f-stock').value=p.stock??0;
     document.getElementById('f-image').value=p.image||'';
+    document.getElementById('f-gallery').value=p.gallery.join('\n');
     document.getElementById('f-active').checked=!!p.is_active;
     document.getElementById('f-desc').value=p.description||'';
     if(p.specs)Object.entries(p.specs).forEach(([k,v])=>addSpec(String(k),String(v)));
@@ -1064,7 +1081,12 @@ function closeModal(){
 }
 
 
+function resetGallery(){
+  document.getElementById('f-gallery').value='';
+  document.getElementById('galleryMode').checked=false;
+}
 function clearForm(){
+  resetGallery();
   ['f-usd','f-name','f-storage','f-desc','f-image','f-color'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.value='';
   });
@@ -1133,6 +1155,10 @@ async function saveProduct(){
   if(!Number.isFinite(usd)||usd<0){toast('warning','⚠️','Ingresá un precio USD válido');return}
   if(!Number.isInteger(stock)||stock<0){toast('warning','⚠️','El stock debe ser un número entero igual o mayor a cero');return}
   if(image&&!/^https:\/\//i.test(image)){toast('warning','⚠️','La imagen debe tener una URL HTTPS');return}
+  const photos=extraPhotos().filter(url=>url!==image);
+  if(photos.some(url=>!URL.canParse(url)||new URL(url).protocol!=='https:')){
+    toast('warning','⚠️','Cada foto adicional necesita una URL HTTPS válida');return;
+  }
   const specs={};
   document.querySelectorAll('#specsContainer .spec-pair').forEach(row=>{
     const k=row.querySelector('.spec-key').value.trim();
@@ -1147,7 +1173,7 @@ async function saveProduct(){
   const batteryNumber=parseInt(String(batteryRaw).replace(/[^\d]/g,''),10);
   const data={
     name,category,storage,color,price_usd:usd,stock,image_url:image||null,
-    description,specifications:specs,benefits,is_active:active,
+    description,specifications:{...specs,_gallery:photos},benefits,is_active:active,
     battery_percent:Number.isInteger(batteryNumber)&&batteryNumber>=0&&batteryNumber<=100?batteryNumber:null
   };
   const button=document.getElementById('saveBtn'),id=editingId,previous=button.innerHTML;
