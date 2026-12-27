@@ -6,7 +6,7 @@
  const toggle=document.getElementById('homePlay');
  const count=document.getElementById('homeCount');
  const wrap=(x,n)=>((x%n)+n)%n;
- let paused=false,visible=false,custom=false,hover=false;
+ let paused=false,visible=false,hover=false;
  let position=0,target=null,step=1,frame=0,last=0,drag=null,moved=false;
  let cards=[],total=0;
  function draw(){
@@ -108,26 +108,20 @@
    const seen=new Set();
    for(const row of rows){
      const src=row.image_url||row.pic;
-     if(!src||seen.has(src)||(!custom&&seen.size>=12))continue;
+     if(!src||seen.has(src))continue;
      seen.add(src);
      const button=document.createElement('button');
      const image=new Image();
      button.tabIndex=-1;
-     image.alt=custom?'Foto de producto '+seen.size:row.name;
+     image.alt=row.alt||'Foto de producto '+seen.size;
      image.onerror=()=>{
        if(!button.isConnected)return;
        const valid=rows.filter(item=>(item.image_url||item.pic)!==src);
-       if(!valid.length&&custom){custom=false;render(samples)}
+       if(!valid.length&&rows.some(item=>!item.alt))render(originalsLocal)
        else render(valid);
      };
      image.src=src;
      button.append(image);
-     if(!custom){
-       button.className='sample';
-       const label=document.createElement('span');
-       label.textContent=row.name;
-       button.append(label);
-     }
      button.onclick=()=>{
        const full=viewer.querySelector('img');
        full.src=src;full.alt=image.alt;viewer.showModal();
@@ -149,10 +143,18 @@
    }
    layout();
  }
- const samples=window.homeSamples;
- render(samples);
+ const originalsLocal=[
+   'iPhone dorado sobre equipos violetas',
+   'Cajas de iPhone en rosa, verde y azul',
+   'Lote de iPhone con cámaras triples',
+   'iPhone en rojo, azul, verde, blanco y negro',
+   'Cajas de iPhone en su embalaje de transporte',
+   'Filas de iPhone rosas y blancos',
+   'Detalle de las cámaras de un iPhone gris',
+   'Cinco iPhone de distintos colores sobre un lote embalado'
+ ].map((alt,i)=>({alt,image_url:'./galeria/lote-'+(i+1)+'.jpg'}));
+ render(originalsLocal);
  window.USCI_CATALOG_READY.then(()=>{
-   const rows=window.homePhotos||[];
-   if(rows.length){custom=true;render(rows)}
+   if(window.homePhotos?.length)render(window.homePhotos);
  });
 })();
