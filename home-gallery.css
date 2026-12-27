@@ -1,13 +1,5 @@
 #galeria{scroll-margin-top:65px;overflow:hidden}
 #galeria .section-top{margin-bottom:24px}
-#homeRail{display:flex;gap:16px;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 0}
-#homeRail::-webkit-scrollbar{display:none}
-#homeRail button{position:relative;flex:0 0 calc((100% - 32px)/3);aspect-ratio:4/5;scroll-snap-align:start;border:0;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#fff,#dce5f1);cursor:zoom-in;padding:0}
-#homeRail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#homeRail .sample img{object-fit:contain;padding:10% 9% 17%}
-#homeRail span{position:absolute;bottom:16px;left:16px;color:#152238;font-size:14px;font-weight:650}
-#homeRail button::after{content:'↗';position:absolute;right:14px;top:14px;background:#ffffffdc;color:#152238;border-radius:50%;width:34px;line-height:34px;font-size:19px}
-#homeRail button:focus-visible{outline:3px solid #4285ff;outline-offset:-4px}
 #homeControls{display:flex;gap:12px;justify-content:center;align-items:center;margin-top:18px}
 #homeControls[hidden]{display:none}
 #homeControls button,#homeViewer button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:21px;cursor:pointer}
@@ -16,13 +8,39 @@
 #homeViewer::backdrop{background:#050b17e8;backdrop-filter:blur(12px)}
 #homeViewer img{display:block;max-width:92vw;max-height:84dvh;border-radius:16px;background:white}
 #homeViewer button{position:absolute;top:10px;right:10px}
-@media(max-width:850px){#homeRail button{flex-basis:46%}}
-@media(max-width:560px){#homeRail button{flex-basis:83%}}
 @media(prefers-reduced-motion:no-preference){
- #homeRail{scroll-behavior:smooth}
- #homeRail img{transition:transform .65s cubic-bezier(.2,.75,.2,1)}
- #homeRail button:hover img{transform:scale(1.07)}
  #homeViewer[open]{animation:photoOpen .32s ease-out}
  @keyframes photoOpen{from{opacity:0;transform:scale(.93)}}
 }
-#homeRail{justify-content:safe center}
+#galeria{
+ background:radial-gradient(ellipse at 50% 75%,#1e416d 0%,#101f38 45%,#060e1d 90%);
+ color:white;
+}
+#galeria #homeTitle{color:#fff;letter-spacing:-.045em}
+#galeria .mini{color:#9dc9ff;letter-spacing:.22em}
+#homeRail{
+ --frame:clamp(236px,25vw,410px);
+ width:100vw;margin-inline:calc(50% - 50vw);
+ height:calc(var(--frame)*1.32 + 62px);
+ position:relative;overflow:hidden;touch-action:pan-y pinch-zoom;
+ mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
+}
+#homeRail button{
+ position:absolute;left:50%;top:50%;width:var(--frame);aspect-ratio:4/5;
+ padding:0;overflow:hidden;border-radius:clamp(18px,2vw,32px);
+ border:1px solid #ffffff30;cursor:zoom-in;background:#162539;
+ box-shadow:0 20px 32px -18px #000b;
+}
+#homeRail button:focus-visible{outline:3px solid #9dc9ff;outline-offset:4px}
+#homeRail img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
+#homeRail .sample{background:radial-gradient(ellipse at top,#fff,#dae4f1)}
+#homeRail .sample img{object-fit:contain;padding:10% 9% 17%}
+#homeRail span{position:absolute;bottom:6%;left:0;width:100%;font-size:14px;font-weight:650;color:#10223a}
+#homeControls button{background:#ffffff0d;color:white;border-color:#ffffff30}
+#homeControls button:hover{background:#ffffff26}
+#homeCount{color:#c5d7ed;letter-spacing:.1em}
+@media(max-width:600px){#homeRail{--frame:67vw}}
+@media(prefers-reduced-motion:no-preference){
+ #homeRail img{transition:scale .8s cubic-bezier(.2,.75,.25,1)}
+ @media(hover:hover){#homeRail button:hover img{scale:1.055}}
+}
